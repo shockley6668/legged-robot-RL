@@ -65,7 +65,7 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 | :---: | :---: | :---: |
 | <img src="humanoid/upper_body/docs/render_front_iso.png" height="320" alt="Full humanoid, front view"/> | <img src="humanoid/upper_body/docs/render_back_iso.png" height="320" alt="Full humanoid, back view with two battery packs"/> | <img src="humanoid/upper_body/docs/render_wave.png" height="320" alt="Full humanoid raising its right arm"/> |
 
-- **Size**: `15.2 kg` with two batteries, `779 mm` tall standing straight.
+- **Size**: `15.1 kg` with two batteries, `779 mm` tall standing straight.
 - **DoF**: `21` joints (legs `10`, waist `1`, arms `4×2`, neck `2`) + one gripper motor per hand.
 - **Upper-body actuators (Damiao, 24 V)**: `8×` J4310 shoulders & elbows, `4×` J3507 neck & grippers, `1×` J6006 waist.
 - **Waist**: RA5008 crossed-roller bearing carries the bending load; cables pass through its `Ø36 mm` bore.
@@ -80,13 +80,14 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 
 | Payload | `STAND` | `FWD 0.4` | `FWD 0.7` | `YAW 0.5` | `SIDE 0.25` | `BACK -0.3` |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.50`) | pass (`vy=+0.16`) | pass (`vx=-0.38`) |
-| `0.5 kg` per hand | pass | **fell at `7.8 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
+| Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.49`) | pass (`vy=+0.16`) | pass (`vx=-0.38`) |
+| `0.5 kg` per hand | pass | **fell at `5.5 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
 
 **Honest status & limitations**:
 - **Design only**: not built yet. Checked for interference, joint travel, battery removal and cable paths in CAD; waist strength is a hand calculation, no FEA.
 - **Needs retraining**: fast walking and walking with a payload require a policy trained on the new URDF.
-- **Knee load**: `7.8 Nm` RMS at `FWD 0.4`, close to the motor's `8 Nm` rating, so watch the temperature on long walks.
+- **Knee load**: `8.0 Nm` RMS at `FWD 0.4`, right at the motor's `8 Nm` rating, so watch the temperature on long walks.
+- **URDF inertials**: computed from the CAD solids and catalogue motor masses, cross-checked by [`check_urdf.py`](humanoid/upper_body/check_urdf.py). Board, camera, screw and wire masses are estimates; weigh them and edit [`masses.json`](humanoid/upper_body/masses.json).
 - **Measure before printing**: the TB48 outline is estimated from the manual drawing.
 
 ---

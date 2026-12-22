@@ -1,0 +1,34 @@
+{
+ "_说明": "整机质量的唯一来源。称重后改这里的 g，再运行 build_robot.py 和 make_mjcf.py。status: 厂家=资料原值, 估计=没有找到可靠数据，请称重",
+ "purchased_g": {
+  "DM-J8006-2EC": {"g": 559, "status": "厂家", "source": "达妙 2025 产品选型手册 第16页"},
+  "DM-J6006-2EC": {"g": 335, "status": "厂家", "source": "达妙 2025 产品选型手册 第14页"},
+  "DM-J4310-2EC": {"g": 300, "status": "厂家", "source": "达妙 2025 产品选型手册 第8页"},
+  "DM-J3507-2EC": {"g": 150, "status": "厂家", "source": "达妙 2025 产品选型手册 第6页"},
+  "TB48_battery": {"g": 670, "status": "厂家", "source": "DJI TB48B 670 g；TB48D 为 676 g，TB48S 为 680 g"},
+  "RoboMaster_battery_rack": {"g": 85, "status": "厂家", "source": "RoboMaster 电池架说明书 第5页"},
+  "bearing_RA5008": {"g": 80, "status": "厂家", "source": "THK 目录"},
+  "RDK_S100_envelope": {"g": 500, "status": "估计", "source": "官方没有给重量；经销商页面写 126 g，和 120x121x51 mm 带散热器、外壳的尺寸不符，没有采用"},
+  "RDK_X5_envelope": {"g": 100, "status": "估计", "source": "含散热器和线"},
+  "stereo_camera_RDK_GS130WI": {"g": 60, "status": "估计", "source": "Waveshare 的 GS130W 页面写 114 g，没有说明是否含包装"},
+  "camera_lens": {"g": 1, "status": "估计", "source": ""},
+  "eva_lamp": {"g": 3, "status": "估计", "source": ""},
+  "power_oring_board_40A": {"g": 80, "status": "估计", "source": ""},
+  "dcdc_15V10A_S100": {"g": 90, "status": "估计", "source": ""},
+  "dcdc_5V5A_X5": {"g": 40, "status": "估计", "source": ""},
+  "arm_mcu_STM32H7_board": {"g": 60, "status": "估计", "source": ""},
+  "leg_mcu_DM_MC02": {"g": 30, "status": "估计", "source": ""},
+  "leg_power_split_board": {"g": 40, "status": "估计", "source": ""},
+  "battery_pull_ribbon": {"g": 2, "status": "估计", "source": ""}
+ },
+ "density_kg_m3": {
+  "al": 2700, "cf": 1550, "steel": 7850, "pom": 1410, "tpu": 1200, "visor": 1200,
+  "print": 1050, "print_dark": 1050, "accent": 1050, "sztu": 1050, "light": 1100,
+  "soft": 800, "boot": 650
+ },
+ "_density_说明": "print 按 ASA / PA12-CF 接近实心；soft（大腿芯）和 boot（脚套）是带填充的等效密度，打印后称重再改",
+ "fasteners_and_wires_g": {
+  "base_link": 160, "waist_base_link": 40, "torso_link": 160, "neck_yaw_link": 10, "head_link": 20,
+  "L0_Link": 10, "L1_Link": 10, "R0_Link": 10, "R1_Link": 10, "finger": 2, "other": 15
+ }
+}
