@@ -1,79 +1,146 @@
-# Humanoid RL Training
+<div align="center">
 
-## Reward Configuration
+# SZTU_FSR213Humanoid — Bipedal RL (`legged-robot-RL`)
 
-### Reward Scales Table
+**Headless 10-DoF Bipedal Robot Reinforcement Learning Framework**
+Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick any algorithm from one unified `main.py`.
 
-| Category | Reward Item | Scale | Description |
-|----------|-------------|-------|-------------|
-| **Termination** | `termination` | -20.0 | Robot falls or base contact |
-| **Tracking** | `tracking_lin_vel` | 2.5 | Track linear velocity command |
-| | `tracking_ang_vel` | 2.0 | Track angular velocity command |
-| | `track_vel_hard` | 0.5 | Hard constraint on velocity tracking |
-| **Orientation** | `orientation_eular` | 5.0 | Maintain upright orientation |
-| | `ang_vel_xy` | -0.05 | Penalize roll/pitch angular velocity |
-| **Base Stability** | `base_height` | 0.2 | Maintain target base height |
-| | `lin_vel_z` | -2.0 | Penalize vertical velocity |
-| | `base_acc` | 0.02 | Penalize base acceleration |
-| | `base_stability` | -0.2 | **(Reduced 10x)** Penalize base movement when standing |
-| **Standing Still** | `stand_2leg` | 10.0 | Reward two-legged stance |
-| | `stand_still` | -0.15 | **(Reduced 10x)** Joint deviation from default when standing |
-| | `stand_still_force` | -0.1 | **(Reduced 10x)** Foot force imbalance when standing |
-| | `stand_still_step_punish` | -0.3 | **(Reduced 10x)** Stepping at zero velocity |
-| **Gait Quality** | `feet_air_time` | 3.0 | Encourage proper swing phase |
-| | `foot_clearance` | -3.0 | Penalize insufficient foot clearance |
-| | `foot_slip` | -0.05 | Penalize foot slipping |
-| | `no_jump` | 0.7 | Prevent jumping |
-| | `low_speed` | 0.2 | Encourage measured pace |
-| **Feet Contact** | `feet_contact_forces` | -0.01 | Penalize excessive contact forces |
-| | `feet_rotation1` | 0.3 | Reward proper foot orientation (axis 1) |
-| | `feet_rotation2` | 0.3 | Reward proper foot orientation (axis 2) |
-| | `stumble` | -0.02 | Penalize stumbling |
-| | `feet_stumble` | 0.0 | (Disabled) |
-| **Joint Limits** | `dof_pos_limits` | -10.0 | Hard penalty for joint angle limits |
-| | `hip_pos` | -1.0 | Penalize extreme hip positions |
-| **Smoothness** | `action_smoothness` | -0.01 | Encourage smooth action changes |
-| | `dof_vel` | -5e-4 | Penalize high joint velocities |
-| | `dof_acc` | -2e-7 | Penalize high joint accelerations |
-| **Energy** | `torques` | -1e-5 | Minimize torque usage |
-| | `powers` | -2e-5 | Minimize power consumption |
-| | `torque_limits` | -0.1 | Penalize torque limit violations |
-| **Collision** | `collision` | 0.0 | (Disabled) |
+<img src="assets/robot/workflow_overview.jpeg" width="88%" alt="Workflow: Simulation Training, Cross-Engine Validation, Real-World Deployment"/>
 
-### Key Changes (Option A - 2025-02-02)
-
-Stand-still penalties reduced by **10x** to fix reward collapse:
-- `stand_still`: -1.5 → **-0.15**
-- `stand_still_force`: -1.0 → **-0.1**
-- `stand_still_step_punish`: -3.0 → **-0.3**
-- `base_stability`: -2.0 → **-0.2**
-
-**Rationale:** Original penalties were too harsh (-7.5 total), causing 80x reward degradation (12.03 → 0.15) with only 10% zero-velocity commands. Reduction allows policy to learn standing behavior without catastrophic reward loss.
-
-### Training Configuration
-
-- **Stop Rate (Curriculum)**: 10% (9 move, 1 stop per 10 environments)
-- **Command Dead Zone**: 0.05 m/s (commands below this are considered "zero velocity")
-- **Max Episode Length**: 30,000 iterations
-- **Save Interval**: Every 2,000 iterations
-- **Environment Count**: 6,144 parallel environments
+</div>
 
 ---
 
-## Quick Start
+## Demos (1.0× Real-Time)
 
-```bash
-# Train
-python train.py --headless
+| Real Robot (RDK X5 + STM32H7) | Locomotion (`v5_graceful_openduck`) | Hardware-Safe Crouch-to-Stand (`crouch_stand_v1`) |
+| :---: | :---: | :---: |
+| <img src="assets/demos/real_robot_walk.gif" height="270" alt="Real robot walking in lab"/> | <img src="assets/demos/v5_walk_1x.gif" height="270" alt="v5 Open Duck IK locomotion"/> | <img src="assets/demos/crouch_stand_1x.gif" height="270" alt="Hardware-safe two-foot crouch to stand"/> |
+| Physical deployment with game controller | `0/144` falls, `0.62 s` cycle, dead-still at `cmd=0` | `0/64` falls, hip/knee `5.6–8.1 Nm`, zero assist |
 
-# Visualize with TensorBoard
-tensorboard --logdir logs/ --port 6006
+<div align="center">
+  <img src="assets/demos/v5_waveforms.png" width="90%" alt="v5_graceful_openduck multi-command waveforms"/>
+  <br><sub><b>v5_graceful_openduck</b>: stand (0–4s) → forward 0.45 m/s (4–8s) → strafe 0.25 m/s (8–12s) → yaw 0.5 rad/s (12–16s) → stop (16–20s). Flat zero-jitter standing and soft touchdowns near 95 N.</sub>
+</div>
+
+---
+
+## Hardware Platform
+
+Hardware build guide & design details: [Zero to One: Building a Bipedal Robot with the RDK X5 (D-Robotics Forum)](https://forum-en.d-robotics.cc/t/zero-to-one-the-guide-to-building-a-bipedal-robot-with-the-rdk-x5/484)
+
+| CAD Model (Headless, TB47 CoM Preserved) | Real-World Decoupled Architecture |
+| :---: | :---: |
+| <img src="assets/robot/robot_cad.jpeg" height="260" alt="Headless biped CAD"/> | <img src="assets/robot/system_architecture.jpeg" height="260" alt="RDK X5 + STM32H7 architecture"/> |
+
+- **Robot**: `SZTU_FSR213Humanoid` (`8.92 kg`, `L ≈ 0.31 m`, 10-DoF legs: hip yaw/roll/pitch, knee, ankle pitch).
+- **Actuators**: `20 Nm` hip roll/pitch & knee (`kp=15, kd=0.65`), `12 Nm` hip yaw & ankle (`kp=15/13, kd=0.3`).
+- **Compute**: High-level **RDK X5** (`50 Hz` ONNX inference) ↔ MAVLink V2 Lite ↔ Low-level **STM32H7** (`500 Hz` CAN + BMI088 IMU).
+- **Battery**: DJI TB47 (`1.0 kg`) visual hidden in URDF; physical mass/CoM kept at rear cover `(-0.14, 0, 0.06)`.
+
+---
+
+## Repository Structure (LeRobot-Style)
+
+```text
+legged-robot-RL/
+├── main.py                      # Unified CLI entry point (--algo <name>)
+├── pyproject.toml               # Package metadata
+├── assets/
+│   ├── robot/                   # Workflow, CAD, system architecture, assembly photo
+│   └── demos/                   # 1.0× real-time GIFs & velocity/force waveforms
+├── resources/
+│   └── SZTU_FSR213Humanoid/     # Headless URDF + STL meshes
+├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models
+└── sztu_fsr213_rl/
+    ├── registry.py              # @register_algo registry (lazy Isaac Lab imports)
+    ├── robots/
+    │   └── sztu_fsr213.py       # ArticulationCfg, SceneCfg, EventCfg (Sim2Real DR), EnvCfg
+    ├── envs/
+    │   ├── velocity_env.py      # Velocity-tracking env (gait clock + Open Duck IK + latency/bias DR)
+    │   ├── crouch_stand_env.py  # Hardware-safe two-foot crouch-to-stand env
+    │   └── reference_gait.py    # Analytic 2-link sagittal IK reference gait generator
+    ├── algos/
+    │   ├── base.py              # AlgoSpec dataclass
+    │   ├── rsl_rl_ppo.py        # Official rsl_rl PPO baseline (no IK imitation)
+    │   ├── openduck_ik.py       # rsl_rl PPO + Open Duck analytic IK imitation + Sim2Real DR
+    │   ├── crouch_stand.py      # Hardware-safe two-foot crouch-to-stand PPO
+    │   ├── supermimic.py        # Experimental world-model + BPTT adapter
+    │   └── nablapo.py           # NablaPO first-order differentiable engine adapter
+    └── utils/
+        └── export_onnx.py       # Single-file ONNX exporter (dynamo=False, baked normalizer)
 ```
 
-## Success Metrics
+---
 
-| Metric | Baseline (0% Stop) | Current (10% Stop) | Target |
-|--------|-------------------|-------------------|---------|
-| Mean Reward | 12.03 | 0.15 → **8-10** (after fix) | 15+ |
-| Episode Length | Normal | Normal | Normal |
-| zero_vel_ratio | 0.0 | 0.10 | 0.10 → 0.50 (curriculum) |
+## Quickstart
+
+### 1. List Registered Algorithms (no Isaac Sim required)
+```bash
+python main.py --list-algos
+```
+
+| `--algo` | Backend | Obs → Act | Default Iters | Notes |
+| --- | --- | :---: | :---: | --- |
+| `openduck_ik` *(default)* | Isaac Lab 3.0 + `rsl_rl` | `41 → 10` | `3500` | Recommended walking policy (Open Duck IK + Sim2Real DR) |
+| `rsl_rl_ppo` | Isaac Lab 3.0 + `rsl_rl` | `41 → 10` | `3000` | Pure gait-clock PPO baseline (`use_imitation=False`) |
+| `crouch_stand` | Isaac Lab 3.0 + `rsl_rl` | `36 → 10` | `800` | Gentle two-foot crouch → stand (zero assist) |
+| `supermimic` | Isaac Lab 3.0 + WM/BPTT | `41 → 10` | `500` | Experimental learned world-model BPTT |
+| `nablapo` | `sailab-ai/NablaPO` (JAX) | `41 → 10` | `2000` | Calls `nablapo-train` in a separate CUDA 12 JAX venv |
+
+### 2. Train & Resume
+```bash
+export OMNI_KIT_ACCEPT_EULA=YES
+
+# Train locomotion (Open Duck IK + Sim2Real DR)
+python main.py --algo openduck_ik --num_envs 4096 --max_iterations 3500 --run_name my_walk
+
+# Resume locomotion from a full .pt checkpoint (actor, critic, optimizer, iter)
+python main.py --algo openduck_ik --num_envs 4096 --max_iterations 1000 \
+  --resume checkpoints/SZTU_FSR213Humanoid_v5_graceful_openduck.pt \
+  --run_name resume_walk
+
+# Train or resume hardware-safe two-foot crouch-to-stand
+python main.py --algo crouch_stand --num_envs 4096 --max_iterations 800 --run_name crouch_v2
+
+# Pure gait-clock baseline (no IK imitation)
+python main.py --algo rsl_rl_ppo --num_envs 4096 --max_iterations 3000 --run_name baseline
+```
+
+### 3. Adding a New Algorithm (LeRobot-Style)
+Create `sztu_fsr213_rl/algos/my_algo.py`, decorate `run_my_algo(args, extra_argv)` with `@register_algo(...)`, and import it inside `sztu_fsr213_rl/registry.py`. It automatically shows up in `python main.py --list-algos` and `--algo my_algo`.
+
+---
+
+## Pretrained Checkpoints (`checkpoints/`)
+
+Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor_state_dict`, `critic_state_dict`, `optimizer_state_dict`, `iter`, `infos`). Every `.onnx` file is standalone (`EmpiricalNormalization` baked in, zero `.data` sidecar).
+
+| File | Policy | Obs → Act | Gait Cycle | Benchmark Summary |
+| --- | --- | :---: | :---: | --- |
+| `SZTU_FSR213Humanoid_v5_graceful_openduck.{pt,onnx}` | Walking | `41 → 10` | **`0.62 s`** | `0/144` falls, `WALK_FWD_0.4` `fz_pk=138.6 N` / `tau_pk=8.6 Nm`, `WALK_BACK_-0.3` `fz_pk=84.9 N` |
+| `SZTU_FSR213Humanoid_v3_balanced.onnx` | Walking baseline | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
+| `SZTU_FSR213Humanoid_crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
+
+### Benchmarks (`v3` vs `v4` vs `v5`, deterministic ONNX eval, 16 envs/scenario)
+
+| Scenario | `v3` (`0.75 s`) | `v4` (`0.75 s`) | **`v5` (`0.62 s`)** |
+| --- | :---: | :---: | :---: |
+| `STAND_ZERO` | `0/0/0` · `44.7 N` | `0/0/0` · `45.3 N` | **`0/0/0` · `46.0 N`** |
+| `WALK_FWD_0.4` | `vx=+0.393` · `223.6 N` · `11.1 Nm` | `vx=+0.467` · `167.0 N` · `12.0 Nm` | **`vx=+0.421` · `138.6 N` · `8.6 Nm`** |
+| `WALK_FWD_0.7` | `vx=+0.644` · `200.4 N` | `vx=+0.637` · `129.7 N` | **`vx=+0.660` · `142.2 N`** |
+| `WALK_BACK_-0.3` | `vx=-0.239` · `162.0 N` | `vx=-0.299` · `190.6 N` | **`vx=-0.290` · `84.9 N`** |
+| `SIDE_LEFT_0.25` | `vy=+0.206` · `210.3 N` | `vy=+0.099` · `226.8 N` | **`vy=+0.155` · `166.7 N`** |
+| `TURN_YAW_0.5` | `wz=+0.432` · `183.0 N` | `wz=+0.492` · `209.4 N` | **`wz=+0.467` · `119.2 N` · `6.5 Nm`** |
+| `PUSH_WALK_0.5xy` | `235.9 N` (`2/16` falls) | `226.1 N` (`0/16`) | **`218.6 N` (`0/16`)** |
+| **Total Falls** | `2/144` | `0/144` | **`0/144`** |
+
+---
+
+## Observation & Action Interface (`50 Hz`, `dt=0.005`, `decimation=4`)
+
+- **Locomotion Actor (`41`)**: `ang_vel*0.25 (3)`, `proj_grav (3)`, `[cmd_xy*2.0, cmd_wz*0.25] (3)`, `dof_pos_rel (10)`, `dof_vel*0.05 (10)`, `last_action (10)`, `[sin(2πφ), cos(2πφ)] (2)`.
+- **Crouch-to-Stand Actor (`36`)**: same without `cmd (3)` and `gait_clock (2)`.
+- **Joint Order (`10`)**: `J_L0, J_L1, J_L2, J_L3, J_L4_ankle, J_R0, J_R1, J_R2, J_R3, J_R4_ankle`.
+- **Targets**: `default_joint_pos + action_scale * action` (`action_scale=0.25` for walking, `0.40` for crouch-to-stand).
+- **Note**: `sztu_fsr213_rl/robots/sztu_fsr213.py` currently uses the latest `v6_sim2real` config (`gait_cycle_time_s=0.82`, `0–20 ms` latency DR, mass/CoM/kp/kd/armature/friction DR, encoder/IMU bias, `12 Nm` ankle protection). Deploy `v5_graceful_openduck.onnx` with **`gait_cycle_time_s=0.62`**.

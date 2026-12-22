@@ -7,7 +7,7 @@ runs/
 *.pt
 *.pth
 *.ckpt
-!sztu_fsr213_isaaclab/exported/*.pt
+!checkpoints/*.pt
 
 # Python cache
 __pycache__/
