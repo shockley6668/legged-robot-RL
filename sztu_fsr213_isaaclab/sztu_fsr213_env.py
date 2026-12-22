@@ -10,6 +10,7 @@ from isaaclab.envs import DirectRLEnv
 from isaaclab.sensors import ContactSensor
 from isaaclab.utils.math import quat_apply_inverse
 
+from .reference_gait import compute_reference_joints
 from .sztu_fsr213_cfg import JOINT_NAMES, SZTU_FSR213HumanoidEnvCfg
 
 
@@ -122,6 +123,11 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         self.cmd_time_left = torch.zeros(self.num_envs, device=self.device)
         self.push_timer = torch.zeros(self.num_envs, device=self.device)
         self.motor_strength = torch.ones(self.num_envs, self.cfg.action_space, device=self.device)
+        # v6_sim2real: per-env randomized CAN latency (0 or 1 step), encoder zero offset & IMU tilt bias
+        self.action_delay_steps = torch.zeros(self.num_envs, dtype=torch.long, device=self.device)
+        self.joint_pos_bias = torch.zeros(self.num_envs, self.cfg.action_space, device=self.device)
+        self.gravity_bias = torch.zeros(self.num_envs, 3, device=self.device)
+        self._env_origin_z = torch.zeros(self.num_envs, device=self.device)
 
         self.feet_air_time = torch.zeros(self.num_envs, len(self._feet_ids), device=self.device)
         self.last_contacts = torch.zeros(self.num_envs, len(self._feet_ids), dtype=torch.bool, device=self.device)
@@ -168,7 +174,16 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         self.last_actions.copy_(self.actions)
         clip = self.cfg.clip_actions
         self.actions = torch.clamp(actions, -clip, clip)
-        act_noisy = self.actions
+        # Apply per-env action delay (0 or 1 policy step = 0 / 20 ms control/CAN latency)
+        if self.cfg.enable_sim2real_dr and self.cfg.action_delay_max_steps > 0:
+            delayed = torch.where(
+                (self.action_delay_steps > 0).unsqueeze(-1),
+                self.last_actions,
+                self.actions,
+            )
+        else:
+            delayed = self.actions
+        act_noisy = delayed
         if self.cfg.action_noise_std > 0.0:
             act_noisy = act_noisy + torch.randn_like(act_noisy) * self.cfg.action_noise_std
         targets = self.default_joint_pos + self.cfg.action_scale * (act_noisy * self.motor_strength)
@@ -210,7 +225,7 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         lin_vel = _t(data.root_lin_vel_b)
         ang_vel = _t(data.root_ang_vel_b)
         proj_grav = _t(data.projected_gravity_b)
-        base_h = _t(data.root_pos_w)[:, 2:3]
+        base_h = _t(data.root_pos_w)[:, 2:3] - self._env_origin_z.unsqueeze(-1)
         dof_pos_rel = _t(data.joint_pos)[:, self._joint_ids] - self.default_joint_pos
         dof_vel = _t(data.joint_vel)[:, self._joint_ids]
         return torch.cat([lin_vel, ang_vel, proj_grav, base_h, dof_pos_rel, dof_vel], dim=-1)
@@ -242,6 +257,10 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
             proj_grav = proj_grav_clean
             dof_pos_rel = dof_pos_clean
             dof_vel = dof_vel_clean
+
+        if self.cfg.enable_sim2real_dr:
+            proj_grav = proj_grav + self.gravity_bias
+            dof_pos_rel = dof_pos_rel + self.joint_pos_bias
 
         # Gait clock synced with self.gait_phase (advanced in _pre_physics_step, reset in _reset_idx)
         is_moving = torch.norm(self.commands[:, :3], dim=-1) > self.cfg.cmd_dead
@@ -360,11 +379,26 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         rew_dof_vel = torch.sum(torch.square(dof_vel), dim=-1)
         torques = _t(self.robot.data.applied_torque)[:, self._joint_ids]
         rew_torques = torch.sum(torch.square(torques), dim=-1)
+        rew_ankle_tau = torch.sum(torch.square(torques[:, [4, 9]]), dim=-1)
         lin_vel = self.wm_state[:, 0:3]
         ang_vel = self.wm_state[:, 3:6]
         rew_stand_vel = (
             torch.sum(torch.square(lin_vel[:, :2]), dim=-1) + torch.square(ang_vel[:, 2])
         ) * is_static
+
+        # Open Duck-style analytic IK reference gait imitation (graceful swing/stance & clean standing)
+        rew_imit = torch.zeros(self.num_envs, device=self.device)
+        if self.cfg.use_imitation:
+            q_ref = compute_reference_joints(
+                self.commands,
+                self.gait_phase,
+                cycle_time_s=self.cfg.gait_cycle_time_s,
+                cmd_dead=self.cfg.cmd_dead,
+                foot_lift_m=self.cfg.imitation_foot_lift_m,
+                default_q=self.default_joint_pos,
+            )
+            q_err_sq = torch.sum(torch.square(dof_pos - q_ref), dim=-1)
+            rew_imit = torch.exp(-q_err_sq / self.cfg.imitation_sigma_q)
 
         extra = (
             self.cfg.rew_feet_air_time * rew_air_time
@@ -376,7 +410,9 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
             + self.cfg.rew_action_smoothness * rew_act_smooth
             + self.cfg.rew_dof_vel * rew_dof_vel
             + self.cfg.rew_torques * rew_torques
+            + self.cfg.rew_ankle_torque * rew_ankle_tau
             + self.cfg.rew_stand_vel * rew_stand_vel
+            + self.cfg.rew_imitation_q * rew_imit
         ) * self.step_dt
 
         rew = rew + extra
@@ -397,7 +433,7 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         if proj_grav is None:
             proj_grav = _t(self.robot.data.projected_gravity_b)
         if base_h is None:
-            base_h = _t(self.robot.data.root_pos_w)[:, 2]
+            base_h = _t(self.robot.data.root_pos_w)[:, 2] - self._env_origin_z
         if net_forces_w is None:
             net_forces_w = _t(self.contact_sensor.data.net_forces_w)
         # Upright is projected_gravity_b ≈ [0, 0, -1] (sign-agnostic check)
@@ -432,11 +468,13 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         eo = _t(self.terrain.env_origins)
         default_root = drs[env_ids].clone()
         if eo.shape[0] == self.num_envs:
-            default_root[:, :3] += eo[env_ids]
+            orig_xyz = eo[env_ids]
         else:
-            default_root[:, :3] += _t(self.scene.env_origins)[env_ids]
-        # Tiny initial pose jitter
-        default_root[:, 2] += torch.empty(n, device=self.device).uniform_(-0.01, 0.02)
+            orig_xyz = _t(self.scene.env_origins)[env_ids]
+        self._env_origin_z[env_ids] = orig_xyz[:, 2]
+        default_root[:, :3] += orig_xyz
+        # Extra z clearance so feet never spawn inside ±1.2 cm rough terrain bumps
+        default_root[:, 2] += torch.empty(n, device=self.device).uniform_(0.004, 0.022)
         self.robot.write_root_pose_to_sim(default_root[:, :7], env_ids)
         self.robot.write_root_velocity_to_sim(default_root[:, 7:], env_ids)
 
@@ -456,6 +494,21 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
         self.motor_strength[env_ids] = torch.empty(
             n, self.cfg.action_space, device=self.device
         ).uniform_(*self.cfg.motor_strength_range)
+        if self.cfg.enable_sim2real_dr:
+            self.action_delay_steps[env_ids] = torch.randint(
+                0, self.cfg.action_delay_max_steps + 1, (n,), device=self.device
+            )
+            self.joint_pos_bias[env_ids] = torch.empty(
+                n, self.cfg.action_space, device=self.device
+            ).uniform_(-self.cfg.joint_pos_bias_range, self.cfg.joint_pos_bias_range)
+            self.gravity_bias[env_ids, :2] = torch.empty(
+                n, 2, device=self.device
+            ).uniform_(-self.cfg.gravity_bias_range, self.cfg.gravity_bias_range)
+            self.gravity_bias[env_ids, 2] = 0.0
+        else:
+            self.action_delay_steps[env_ids] = 0
+            self.joint_pos_bias[env_ids] = 0.0
+            self.gravity_bias[env_ids] = 0.0
         self._sample_commands(env_ids)
         self.cmd_time_left[env_ids] = torch.empty(n, device=self.device).uniform_(
             self.step_dt, self.cfg.cmd_resample_time_s

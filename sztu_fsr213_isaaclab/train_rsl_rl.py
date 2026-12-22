@@ -16,6 +16,7 @@ parser.add_argument("--max_iterations", type=int, default=500)
 parser.add_argument("--num_steps_per_env", type=int, default=24)
 parser.add_argument("--experiment_name", type=str, default="sztu_fsr213_humanoid")
 parser.add_argument("--run_name", type=str, default="rsl_rl_ppo")
+parser.add_argument("--resume", type=str, default="", help="Path to .pt checkpoint to resume training")
 parser.add_argument("--seed", type=int, default=42)
 parser.add_argument("--no_export_onnx", action="store_true", default=False)
 AppLauncher.add_app_launcher_args(parser)
@@ -105,6 +106,10 @@ def main():
             train_cfg[_k] = {k: v for k, v in train_cfg[_k].items() if k in _allowed}
 
     runner = OnPolicyRunner(env, train_cfg, log_dir=log_dir, device=agent_cfg.device)
+    if args_cli.resume:
+        ckpt_path = os.path.abspath(args_cli.resume)
+        print(f"[INFO] Resuming from checkpoint: {ckpt_path}", flush=True)
+        runner.load(ckpt_path)
     t0 = time.time()
     runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
     elapsed = time.time() - t0
