@@ -1,4 +1,4 @@
-"""NablaPO first-order differentiable physics backend adapter (sailab-ai/NablaPO)."""
+"""Adapter invoking sailab-ai/NablaPO inside a separate CUDA 12 JAX venv."""
 
 from __future__ import annotations
 
@@ -6,18 +6,7 @@ import shutil
 import subprocess
 import sys
 
-from ..registry import register_algo
 
-
-@register_algo(
-    "nablapo",
-    description="First-order policy optimization via exact differentiable MuJoCo/NablaEngine (JAX)",
-    backend="NablaPO + JAX",
-    obs_dim=41,
-    act_dim=10,
-    default_iters=2000,
-    default_experiment="biped_nablapo",
-)
 def run_nablapo(args, extra_argv: list[str]) -> None:
     exe = shutil.which("nablapo-train")
     if exe is None:

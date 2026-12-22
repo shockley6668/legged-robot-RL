@@ -1,4 +1,4 @@
-"""Official Isaac Lab 3.0 + rsl_rl PPO baseline (gait clock, no IK imitation)."""
+"""Shared Isaac Lab 3.0 + rsl_rl OnPolicyRunner trainer for locomotion policies."""
 
 from __future__ import annotations
 
@@ -7,10 +7,8 @@ import os
 import time
 from datetime import datetime
 
-from ..registry import register_algo
 
-
-def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label: str) -> None:
+def run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label: str) -> None:
     from isaaclab.app import AppLauncher
 
     sub = argparse.ArgumentParser(add_help=False)
@@ -28,9 +26,9 @@ def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label:
         RslRlVecEnvWrapper,
     )
 
-    from ..envs.velocity_env import SZTU_FSR213HumanoidEnv
-    from ..robots.biped import SZTU_FSR213HumanoidEnvCfg
-    from ..utils.export_onnx import export_rsl_rl_onnx
+    from ...envs.velocity_env import SZTU_FSR213HumanoidEnv
+    from ...robots.biped import SZTU_FSR213HumanoidEnvCfg
+    from ...utils.export_onnx import export_rsl_rl_onnx
 
     @configclass
     class RunnerCfg(RslRlOnPolicyRunnerCfg):
@@ -111,16 +109,3 @@ def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label:
 
     env.close()
     simulation_app.close()
-
-
-@register_algo(
-    "rsl_rl_ppo",
-    description="Official rsl_rl PPO locomotion baseline with gait clock (no IK imitation)",
-    backend="Isaac Lab 3.0 + rsl_rl",
-    obs_dim=41,
-    act_dim=10,
-    default_iters=3000,
-    default_experiment="biped_walk",
-)
-def run_rsl_rl_ppo(args, extra_argv: list[str]) -> None:
-    _run_loco_rsl_rl(args, extra_argv, use_imitation=False, label="rsl_rl_ppo")

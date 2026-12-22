@@ -21,8 +21,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .sztu_fsr213_cfg import SZTU_FSR213HumanoidEnvCfg
-from .sztu_fsr213_env import build_obs_from_state_diff, compute_reward_from_state
+from ...robots.biped import SZTU_FSR213HumanoidEnvCfg
+from ...envs.velocity_env import build_obs_from_state_diff, compute_reward_from_state
 
 
 class RunningNorm(nn.Module):

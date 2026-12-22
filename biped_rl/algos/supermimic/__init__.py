@@ -1,12 +1,10 @@
-"""SuperMimic differentiable world-model + BPTT experimental algorithm adapter."""
-
-from __future__ import annotations
+"""SuperMimic differentiable world-model + BPTT experimental algorithm."""
 
 import os
 import runpy
 import sys
 
-from ..registry import register_algo
+from ...registry import register_algo
 
 
 @register_algo(
@@ -19,11 +17,11 @@ from ..registry import register_algo
     default_experiment="biped_supermimic",
 )
 def run_supermimic(args, extra_argv: list[str]) -> None:
-    script = os.path.join(os.path.dirname(__file__), "_supermimic_runner.py")
+    script = os.path.join(os.path.dirname(__file__), "runner.py")
     forwarded = [
         script,
         "--num_envs", str(args.num_envs),
-        "--max_iterations", str(args.max_iterations),
+        "--iterations", str(args.max_iterations),
         *extra_argv,
     ]
     sys.argv = forwarded

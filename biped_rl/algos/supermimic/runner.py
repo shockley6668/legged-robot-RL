@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 import time
 
 from isaaclab.app import AppLauncher
@@ -24,12 +25,16 @@ app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
 import torch
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from biped_rl.robots.biped import SZTU_FSR213HumanoidEnvCfg
+_REPO_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from biped_rl.algos.supermimic.world_model import SuperMimicTrainer
 from biped_rl.envs.velocity_env import SZTU_FSR213HumanoidEnv
-from biped_rl.algos.supermimic_wm import SuperMimicTrainer
+from biped_rl.robots.biped import SZTU_FSR213HumanoidEnvCfg
 
 
 def main():
@@ -58,7 +63,6 @@ def main():
     t0 = time.time()
 
     for it in range(1, args_cli.iterations + 1):
-        # Horizon curriculum: H=4 (standing warmup) -> H=8 -> H=12 (dynamic tracking)
         if it <= 200:
             trainer.imag_horizon = min(4, args_cli.imag_horizon)
         elif it <= 500:
@@ -95,7 +99,6 @@ def main():
         wm_stats = trainer.update_world_model(
             num_updates=args_cli.wm_updates, batch_size=args_cli.batch_size
         )
-        # Warm up WM for first 5 iterations before BPTT policy updates
         if it > 5:
             pi_stats = trainer.update_policy_bptt(
                 num_updates=args_cli.policy_updates, batch_size=args_cli.batch_size

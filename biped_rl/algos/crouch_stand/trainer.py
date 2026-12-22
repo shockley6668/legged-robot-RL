@@ -1,4 +1,4 @@
-"""Hardware-safe two-foot crouch-to-stand recovery policy (rsl_rl PPO)."""
+"""Isaac Lab 3.0 + rsl_rl trainer for hardware-safe two-foot crouch-to-stand recovery."""
 
 from __future__ import annotations
 
@@ -7,18 +7,7 @@ import os
 import time
 from datetime import datetime
 
-from ..registry import register_algo
 
-
-@register_algo(
-    "crouch_stand",
-    description="Hardware-safe two-foot crouch-to-stand policy (zero external assist, low peak torque)",
-    backend="Isaac Lab 3.0 + rsl_rl",
-    obs_dim=36,
-    act_dim=10,
-    default_iters=800,
-    default_experiment="biped_crouch_stand",
-)
 def run_crouch_stand(args, extra_argv: list[str]) -> None:
     from isaaclab.app import AppLauncher
 
@@ -37,8 +26,8 @@ def run_crouch_stand(args, extra_argv: list[str]) -> None:
         RslRlVecEnvWrapper,
     )
 
-    from ..envs.crouch_stand_env import SZTU_FSR213CrouchStandEnv, SZTU_FSR213CrouchStandEnvCfg
-    from ..utils.export_onnx import export_rsl_rl_onnx
+    from ...envs.crouch_stand_env import SZTU_FSR213CrouchStandEnv, SZTU_FSR213CrouchStandEnvCfg
+    from ...utils.export_onnx import export_rsl_rl_onnx
 
     @configclass
     class RunnerCfg(RslRlOnPolicyRunnerCfg):

@@ -52,23 +52,34 @@ legged-robot-RL/
 │   ├── robot/                   # Workflow, CAD, system architecture, assembly photo
 │   └── demos/                   # 1.0× real-time GIFs & velocity/force waveforms
 ├── resources/
-│   └── SZTU_FSR213Humanoid/     # Headless URDF + STL meshes
+│   └── biped/                   # Headless URDF + STL meshes
 ├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models
 └── biped_rl/
     ├── registry.py              # @register_algo registry (lazy Isaac Lab imports)
     ├── robots/
-    │   └── sztu_fsr213.py       # ArticulationCfg, SceneCfg, EventCfg (Sim2Real DR), EnvCfg
+    │   └── biped.py             # ArticulationCfg, SceneCfg, EventCfg (Sim2Real DR), EnvCfg
     ├── envs/
     │   ├── velocity_env.py      # Velocity-tracking env (gait clock + Open Duck IK + latency/bias DR)
     │   ├── crouch_stand_env.py  # Hardware-safe two-foot crouch-to-stand env
     │   └── reference_gait.py    # Analytic 2-link sagittal IK reference gait generator
-    ├── algos/
+    ├── algos/                   # One subfolder per algorithm (LeRobot-style)
     │   ├── base.py              # AlgoSpec dataclass
-    │   ├── rsl_rl_ppo.py        # Official rsl_rl PPO baseline (no IK imitation)
-    │   ├── openduck_ik.py       # rsl_rl PPO + Open Duck analytic IK imitation + Sim2Real DR
-    │   ├── crouch_stand.py      # Hardware-safe two-foot crouch-to-stand PPO
-    │   ├── supermimic.py        # Experimental world-model + BPTT adapter
-    │   └── nablapo.py           # NablaPO first-order differentiable engine adapter
+    │   ├── rsl_rl_ppo/          # Official rsl_rl PPO baseline (no IK imitation)
+    │   │   ├── __init__.py
+    │   │   └── trainer.py
+    │   ├── openduck_ik/         # rsl_rl PPO + Open Duck analytic IK imitation + Sim2Real DR
+    │   │   ├── __init__.py
+    │   │   └── trainer.py
+    │   ├── crouch_stand/        # Hardware-safe two-foot crouch-to-stand PPO
+    │   │   ├── __init__.py
+    │   │   └── trainer.py
+    │   ├── supermimic/          # Experimental world-model + BPTT
+    │   │   ├── __init__.py
+    │   │   ├── runner.py
+    │   │   └── world_model.py
+    │   └── nablapo/             # NablaPO first-order differentiable engine adapter
+    │       ├── __init__.py
+    │       └── trainer.py
     └── utils/
         └── export_onnx.py       # Single-file ONNX exporter (dynamo=False, baked normalizer)
 ```
@@ -110,7 +121,7 @@ python main.py --algo rsl_rl_ppo --num_envs 4096 --max_iterations 3000 --run_nam
 ```
 
 ### 3. Adding a New Algorithm (LeRobot-Style)
-Create `biped_rl/algos/my_algo.py`, decorate `run_my_algo(args, extra_argv)` with `@register_algo(...)`, and import it inside `biped_rl/registry.py`. It automatically shows up in `python main.py --list-algos` and `--algo my_algo`.
+Create `biped_rl/algos/my_algo/` with `trainer.py` and `__init__.py`, register `run_my_algo(args, extra_argv)` via `@register_algo(...)` in `__init__.py`, and import `my_algo` inside `biped_rl/registry.py`. It automatically shows up in `python main.py --list-algos` and `--algo my_algo`.
 
 ---
 
