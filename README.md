@@ -1,6 +1,6 @@
 <div align="center">
 
-# legged-robot-RL — 10-DoF Bipedal Robot RL
+# SZTU_FSR213Humanoid — Bipedal RL
 
 **Headless 10-DoF Bipedal Robot Reinforcement Learning Framework**
 Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick any algorithm from one unified `main.py`.
