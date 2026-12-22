@@ -138,7 +138,7 @@
             <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.97 0.47 0.08 1" mesh="L2_Link__accent"/>
             <geom pos="3.68629e-18 -9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.17 0.175 0.19 1" mesh="L2_Link__keep"/>
             <body name="L3_Link" pos="0 0 -0.14738">
-              <inertial pos="-3.85301e-06 0.00611213 -0.120784" quat="0.706586 0.0263863 -0.026482 0.706639" mass="0.477583" diaginertia="0.0010571 0.000948237 0.000202613"/>
+              <inertial pos="-5.83993e-06 0.00461136 -0.113827" quat="0.706469 0.029286 -0.0293833 0.706527" mass="0.546637" diaginertia="0.0014614 0.00133756 0.000227355"/>
               <joint name="J_L3" range="-2.35 0" actuatorfrcrange="-20 20" armature="0.005" frictionloss="0.015" axis="0 1 0"/>
               <geom pos="1.55096e-24 -8.84709e-17 4.57967e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.94 0.95 1" mesh="L3_Link__print"/>
               <geom pos="-1.28213e-23 -1.49186e-16 5.68989e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.97 0.47 0.08 1" mesh="L3_Link__accent"/>
@@ -170,7 +170,7 @@
             <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.97 0.47 0.08 1" mesh="R2_Link__accent"/>
             <geom pos="3.68629e-18 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.17 0.175 0.19 1" mesh="R2_Link__keep"/>
             <body name="R3_Link" pos="0 0 -0.14738">
-              <inertial pos="3.85256e-06 -0.00611213 -0.120784" quat="0.706586 -0.0263863 0.026482 0.706639" mass="0.477583" diaginertia="0.0010571 0.000948237 0.000202613"/>
+              <inertial pos="5.8394e-06 -0.00461136 -0.113827" quat="0.706469 -0.029286 0.0293833 0.706527" mass="0.546637" diaginertia="0.0014614 0.00133756 0.000227355"/>
               <joint name="J_R3" range="0 2.35" actuatorfrcrange="-20 20" armature="0.005" frictionloss="0.015" axis="0 -1 0"/>
               <geom pos="7.44463e-24 8.84709e-17 4.57967e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.94 0.95 1" mesh="R3_Link__print"/>
               <geom pos="-1.28213e-23 1.49186e-16 5.68989e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.97 0.47 0.08 1" mesh="R3_Link__accent"/>

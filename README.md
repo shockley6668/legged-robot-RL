@@ -50,10 +50,11 @@ Hardware build guide & design details: [Zero to One: Building a Bipedal Robot wi
 | :---: | :---: |
 | <img src="assets/robot/robot_cad.jpeg" height="260" alt="Headless biped CAD"/> | <img src="assets/robot/system_architecture.jpeg" height="260" alt="RDK X5 + STM32H7 architecture"/> |
 
-- **Robot**: `SZTU_FSR213Humanoid` (`8.92 kg`, `L ≈ 0.31 m`, 10-DoF legs: hip yaw/roll/pitch, knee, ankle pitch).
-- **Actuators**: `20 Nm` hip roll/pitch & knee (`kp=15, kd=0.65`), `12 Nm` hip yaw & ankle (`kp=15/13, kd=0.3`).
+- **Robot**: `SZTU_FSR213Humanoid` (`9.02 kg` in the URDF, `L ≈ 0.31 m`, 10-DoF legs: hip yaw/roll/pitch, knee, ankle pitch).
+- **Actuators**: `20 Nm` hip roll/pitch & knee (`kp=15, kd=0.65`), `11 Nm` hip yaw & ankle (`kp=15/13, kd=0.3`).
 - **Compute**: High-level **RDK X5** (`50 Hz` ONNX inference) ↔ MAVLink V2 Lite ↔ Low-level **STM32H7** (`500 Hz` CAN + BMI088 IMU).
 - **Battery**: DJI TB47 (`1.0 kg`) visual hidden in URDF; physical mass/CoM kept at rear cover `(-0.14, 0, 0.06)`.
+- **URDF inertials**: recomputed piece by piece (Damiao catalogue motor masses, aluminium shank plates and hip brackets, carbon thigh and pelvis plates), see [notes (Chinese)](humanoid/upper_body/README.md#原双足-urdf). The checkpoints were trained on the earlier values; in MuJoCo `walk_v7` and `crouch_stand_v1` behave the same on both.
 
 ---
 
@@ -65,7 +66,7 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 | :---: | :---: | :---: |
 | <img src="humanoid/upper_body/docs/render_front_iso.png" height="320" alt="Full humanoid, front view"/> | <img src="humanoid/upper_body/docs/render_back_iso.png" height="320" alt="Full humanoid, back view with two battery packs"/> | <img src="humanoid/upper_body/docs/render_wave.png" height="320" alt="Full humanoid raising its right arm"/> |
 
-- **Size**: `15.1 kg` with two batteries, `779 mm` tall standing straight.
+- **Size**: `15.2 kg` with two batteries, `779 mm` tall standing straight.
 - **DoF**: `21` joints (legs `10`, waist `1`, arms `4×2`, neck `2`) + one gripper motor per hand.
 - **Upper-body actuators (Damiao, 24 V)**: `8×` J4310 shoulders & elbows, `4×` J3507 neck & grippers, `1×` J6006 waist.
 - **Waist**: RA5008 crossed-roller bearing carries the bending load; cables pass through its `Ø36 mm` bore.
@@ -81,7 +82,7 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 | Payload | `STAND` | `FWD 0.4` | `FWD 0.7` | `YAW 0.5` | `SIDE 0.25` | `BACK -0.3` |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.49`) | pass (`vy=+0.16`) | pass (`vx=-0.38`) |
-| `0.5 kg` per hand | pass | **fell at `5.5 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
+| `0.5 kg` per hand | pass | **fell at `6.4 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
 
 **Honest status & limitations**:
 - **Design only**: not built yet. Checked for interference, joint travel, battery removal and cable paths in CAD; waist strength is a hand calculation, no FEA.
@@ -190,6 +191,8 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 | `crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
 
 ### Benchmarks (`v5` vs `v7`, `armature=0.004`, `joint_friction=0.015`, 624 envs total)
+
+Measured on the URDF before its inertials and the J6006 torque limit (`12` → `11 Nm`) were corrected.
 
 | Stress Suite | `v5` (`0.62 s`) | **`v7` (`0.66 s`)** |
 | --- | :---: | :---: |

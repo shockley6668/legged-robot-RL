@@ -2,7 +2,7 @@
 import json,os,sys,numpy as np,trimesh,copy
 import xml.etree.ElementTree as ET
 H=os.path.dirname(os.path.abspath(__file__)); BI=os.path.join(H,'..','..','resources','biped')
-MASS=json.load(open(H+'/masses.json')); RHO=MASS['density_kg_m3']; BUY=MASS['purchased_g']; EXTRA=MASS['fasteners_and_wires_g']
+MASS=json.load(open(H+'/masses.json')); RHO=MASS['density_kg_m3']; BUY=MASS['purchased_g']; EXTRA=MASS['fasteners_and_wires_g']; MAT={k:MASS['density_kg_m3'][v['mat']] for k,v in MASS['structure_material'].items()}
 CX,CY,ZS,VA,LU,ZN=-4.18,-.17,264.,112.,121.,340.
 def V(u,v,z): return np.array([CX+u,CY+v,z])/1000
 # Damiao 2025 catalogue: torque [Nm] and no-load speed at 24 V [rad/s], both at the output. arm = reflected rotor inertia [kg m2]: NOT in the catalogue, estimate (MJCF only)
@@ -52,19 +52,19 @@ def j6006(face,axis,sign):
     z=np.array(g['com_mm'])[2]; z0,z1=r['bbox'][0][2],r['bbox'][1][2]; d=min(z-z0,z1-z)      # the wide output side is the nearer end
     e=np.eye(3)[axis]*sign; I=np.eye(3)*(a+b)/2; I[axis,axis]=c; return m,np.array(face)+e*d/1000,I
 def retained(l):
-    """pieces of the original biped that stay, as (m,c,I) in the link frame: J8006/J6006 motors, CNC aluminium hip brackets, carbon plates"""
+    """pieces of the original biped that stay, as (m,c,I) in the link frame: J8006/J6006 motors, hip brackets and plates (materials: masses.json, structure_material)"""
     if l.endswith('ankle'): return []
-    M8=BUY['DM-J8006-2EC']['g']/1000; al,cf=RHO['al'],RHO['cf']; k=-1 if l[0]=='R' else 1
+    M8=BUY['DM-J8006-2EC']['g']/1000; k=-1 if l[0]=='R' else 1
     m=trimesh.load(H+f'/meshes/biped_split/{l}_keep.stl'); m.apply_translation(-ORG[l]*1000); m.apply_scale(.001)
     P=sorted(m.split(only_watertight=False),key=lambda p:-abs(p.volume)); v=lambda p:abs(p.volume)*1e6; pick=lambda a,b:[p for p in P if a<v(p)<b]
     if l=='base_link':
         pl=[p for p in P if p.extents[1]>.14 and v(p)>90]; assert [round(v(p)) for p in pl]==[144,94]
-        return [mesh_mass(cf*abs(p.volume),p) for p in pl]+[j6006((-.002787,y,.0539),2,1) for y in(.053542,-.053184)]
+        return [mesh_mass(MAT['pelvis_plates']*abs(p.volume),p) for p in pl]+[j6006((-.002787,y,.0539),2,1) for y in(.053542,-.053184)]
     if l[1]=='3':
-        pl=pick(55,65); assert len(pl)==1; return [mesh_mass(cf*abs(pl[0].volume),pl[0]),j6006((0,k*.0255,-.14049),1,-k)]
+        pl=pick(55,65); assert len(pl)==1; return [mesh_mass(MAT['shank_plate']*abs(pl[0].volume),pl[0]),j6006((0,k*.0255,-.14049),1,-k)]
     mo=pick(205,215); rest=[p for p in P if 1<v(p)<100]; want={'0':(1,1),'1':(0,2),'2':(2,1)}[l[1]]; assert (len(mo),len(rest))==want,(l,len(mo),len(rest))
-    mat={'0':[al],'1':[al,cf],'2':[cf]}[l[1]]
-    return [mesh_mass(M8,p) for p in mo]+[mesh_mass(d*abs(p.volume),p) for d,p in zip(mat,rest)]
+    mat={'0':['hip_bracket'],'1':['hip_bracket','hip_disc'],'2':['thigh_plate']}[l[1]]
+    return [mesh_mass(M8,p) for p in mo]+[mesh_mass(MAT[d]*abs(p.volume),p) for d,p in zip(mat,rest)]
 def links():
     out={}
     for r in load():

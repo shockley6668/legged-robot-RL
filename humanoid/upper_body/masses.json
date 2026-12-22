@@ -27,6 +27,19 @@
   "soft": 800, "boot": 650
  },
  "_density_说明": "print 按 ASA / PA12-CF 接近实心；soft（大腿芯）和 boot（脚套）是带填充的等效密度，打印后称重再改",
+ "structure_material": {
+  "hip_bracket": {"mat": "al", "source": "论坛帖子：承力关节用 CNC 铝"},
+  "hip_disc": {"mat": "cf", "source": "推断：原 CAD 质量对应碳板密度"},
+  "thigh_plate": {"mat": "cf", "source": "论坛帖子：碳纤维板"},
+  "shank_plate": {"mat": "al", "source": "实物已换成铝合金（2026-12-22 确认）；按 6061 的 2700 算，7075 会重约 7 g"},
+  "pelvis_plates": {"mat": "cf", "source": "实物照片和 CAD 外观"}
+ },
+ "original_biped": {
+  "_说明": "只用于 resources/biped/urdf/biped.urdf（build_biped.py）。骨盆和电池沿用项目原来的总质量和重心，称重后改这里",
+  "base_link": {"g": 2500, "com_mm": [9.7, -0.5, 21.0], "source": "原 biped.urdf；按零件加起来 2.26 kg，差额约 0.24 kg 是电路板、线和螺丝，按放在前舱算"},
+  "battery": {"g": 1000, "com_mm": [-140, 0, 60], "size_mm": [40, 60, 120], "source": "原 biped.urdf；DJI 官网 TB47D 只有 600 g，需要确认多出的 400 g 是什么"},
+  "covers_mat": "print", "foot_mat": "print", "foot_disc_mat": "cf"
+ },
  "fasteners_and_wires_g": {
   "base_link": 160, "waist_base_link": 40, "torso_link": 160, "neck_yaw_link": 10, "head_link": 20,
   "L0_Link": 10, "L1_Link": 10, "R0_Link": 10, "R1_Link": 10, "finger": 2, "other": 15

@@ -48,14 +48,7 @@ for n in mv:
     T,w=C[t]; w*=2*np.pi/60; T,w=(T/2/.018,w*.018) if 'finger' in n else (T,w); q=JN[n].find('limit'); e.append(max(abs(float(q.get('effort'))/T-1),abs(float(q.get('velocity'))/w-1)))
 ok('effort and velocity limits = Damiao catalogue',max(e)<.002)
 # 6 piece-by-piece robot, integrated by MuJoCo
-def sliced(p,N=500):
-    """mass properties at unit density from z slices (signed 2D polygon moments): works for meshes with a few open edges"""
-    e=np.linspace(p.bounds[0,2],p.bounds[1,2],N+1); h=e[1]-e[0]; S=np.zeros(10)
-    for z in (e[1:]+e[:-1])/2:
-        q,f_=trimesh.intersections.mesh_plane(p,[0,0,1],[0,0,z+h*1e-3],return_faces=True); t=np.cross([0,0,1],p.face_normals[f_])[:,:2]; a,b=q[:,0,:2],q[:,1,:2]; sg=np.sign(((b-a)*t).sum(1)); x0,y0,x1,y1=*a.T,*b.T; c=sg*(x0*y1-x1*y0)
-        A_=c.sum()/2; X_=((x0+x1)*c).sum()/6; Y_=((y0+y1)*c).sum()/6
-        S+=h*np.array([A_,X_,Y_,A_*z,((x0*x0+x0*x1+x1*x1)*c).sum()/12,((y0*y0+y0*y1+y1*y1)*c).sum()/12,A_*(z*z+h*h/12),((x0*y1+2*x0*y0+2*x1*y1+x1*y0)*c).sum()/24,X_*z,Y_*z])
-    V=S[0]; c=S[1:4]/V; C=np.array([[S[4],S[7],S[8]],[S[7],S[5],S[9]],[S[8],S[9],S[6]]])-V*np.outer(c,c); return V,c,np.trace(C)*np.eye(3)-C
+from slices import sliced
 MA=json.load(open(H+'/masses.json')); BUY,RHO,EX=MA['purchased_g'],MA['density_kg_m3'],MA['fasteners_and_wires_g']; PJ=json.load(open(H+'/meshes/parts/parts.json')); used=set()
 def pieces(l):
     o=[]
@@ -69,8 +62,8 @@ def pieces(l):
         for p in src.split(only_watertight=False):
             v=abs(p.volume)*1e6
             if 205<v<215: o.append((p,.559,None)); used.add('DM-J8006-2EC')
-            elif l=='base_link' and p.extents[1]>.14 and v>90 or l[1]=='2' and 60<v<70 or l[1]=='3' and 55<v<65 or l[1]=='1' and 3<v<4: o.append((p,None,1550))
-            elif l[1]=='0' and 15<v<20 or l[1]=='1' and 20<v<25: o.append((p,None,2700))
+            elif l=='base_link' and p.extents[1]>.14 and v>90 or l[1]=='2' and 60<v<70 or l[1]=='1' and 3<v<4: o.append((p,None,1550))            # carbon
+            elif l[1]=='0' and 15<v<20 or l[1]=='1' and 20<v<25 or l[1]=='3' and 55<v<65: o.append((p,None,2700))      # aluminium: hip brackets, shank plate
         W=trimesh.load(H+'/meshes/parts/'+next(r['file'] for r in PJ if 'J6006' in r['part'])); W.apply_scale(.001); W.apply_translation(-W.bounds.mean(0)); hz=W.extents[2]/2      # the Fusion solid of the same motor, driver side +z or -z?
         if W.center_mass[2]>0: W.apply_transform(np.diag([1,-1,-1,1.]))              # now driver housing at +z, output face at -z
         def put(face,A): q=W.copy(); q.apply_translation([0,0,hz]); T=np.eye(4); T[:3,:3]=A; q.apply_transform(T); q.apply_translation(face); o.append((q,.335,None))

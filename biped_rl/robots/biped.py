@@ -84,22 +84,22 @@ SZTU_FSR213HUMANOID_CFG = ArticulationCfg(
     actuators={
         "hip_yaw": ImplicitActuatorCfg(
             joint_names_expr=["J_[LR]0"],
-            effort_limit_sim=12.0,
-            velocity_limit_sim=20.0,
+            effort_limit_sim=11.0,      # DM-J6006-2EC peak torque
+            velocity_limit_sim=23.67,   # 226 rpm no-load at 24 V
             stiffness=15.0,
             damping=0.3,
         ),
         "leg_main": ImplicitActuatorCfg(
             joint_names_expr=["J_[LR][123]"],
-            effort_limit_sim=20.0,
-            velocity_limit_sim=20.0,
+            effort_limit_sim=20.0,      # DM-J8006-2EC peak torque
+            velocity_limit_sim=20.34,   # 194.2 rpm no-load at 24 V
             stiffness=15.0,
             damping=0.65,
         ),
         "ankle": ImplicitActuatorCfg(
             joint_names_expr=["J_[LR]4_ankle"],
-            effort_limit_sim=12.0,
-            velocity_limit_sim=20.0,
+            effort_limit_sim=11.0,
+            velocity_limit_sim=23.67,
             stiffness=13.0,
             damping=0.3,
         ),
@@ -288,7 +288,7 @@ class SZTU_FSR213HumanoidEnvCfg(DirectRLEnvCfg):
     rew_dof_vel = -1.8e-4            # v5-proven calm joints
     rew_dof_acc = -4e-7
     rew_torques = -4.5e-5            # softer overall torques
-    rew_ankle_torque = -6.0e-5       # gentle margin for 12 Nm ankles (without starving ankle balance)
+    rew_ankle_torque = -6.0e-5       # gentle margin for 11 Nm ankles (without starving ankle balance)
     rew_dof_pos_limit = -2.0
     rew_feet_contact_force = -0.025  # softer touchdown cushion
     rew_termination = -2.0           # applied once per termination
