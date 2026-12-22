@@ -44,7 +44,7 @@ class SZTU_FSR213CrouchStandEnvCfg(SZTU_FSR213HumanoidEnvCfg):
     # Hardware-safe targets & limits
     target_stand_height = 0.313
     max_rise_speed_z = 0.12      # m/s gentle quasi-static stand-up
-    max_foot_force_n = 60.0      # N per foot (120 N total ~= 1.36x mg=88.5 N)
+    max_foot_force_n = 60.0      # N per foot (120 N total ~= 1.42x mg=84.6 N)
     min_base_height = 0.15
     touch_thr = 8.0              # N
 

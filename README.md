@@ -50,11 +50,11 @@ Hardware build guide & design details: [Zero to One: Building a Bipedal Robot wi
 | :---: | :---: |
 | <img src="assets/robot/robot_cad.jpeg" height="260" alt="Headless biped CAD"/> | <img src="assets/robot/system_architecture.jpeg" height="260" alt="RDK X5 + STM32H7 architecture"/> |
 
-- **Robot**: `SZTU_FSR213Humanoid` (`9.02 kg` in the URDF, `L ≈ 0.31 m`, 10-DoF legs: hip yaw/roll/pitch, knee, ankle pitch).
+- **Robot**: `SZTU_FSR213Humanoid` (`8.62 kg` in the URDF, `L ≈ 0.31 m`, 10-DoF legs: hip yaw/roll/pitch, knee, ankle pitch).
 - **Actuators**: `20 Nm` hip roll/pitch & knee (`kp=15, kd=0.65`), `11 Nm` hip yaw & ankle (`kp=15/13, kd=0.3`).
 - **Compute**: High-level **RDK X5** (`50 Hz` ONNX inference) ↔ MAVLink V2 Lite ↔ Low-level **STM32H7** (`500 Hz` CAN + BMI088 IMU).
-- **Battery**: DJI TB47 (`1.0 kg`) visual hidden in URDF; physical mass/CoM kept at rear cover `(-0.14, 0, 0.06)`.
-- **URDF inertials**: recomputed piece by piece (Damiao catalogue motor masses, aluminium shank plates and hip brackets, carbon thigh and pelvis plates), see [notes (Chinese)](humanoid/upper_body/README.md#原双足-urdf). The checkpoints were trained on the earlier values; in MuJoCo `walk_v7` and `crouch_stand_v1` behave the same on both.
+- **Battery**: DJI TB47D (`600 g`) visual hidden in URDF; physical mass/CoM kept at rear cover `(-0.14, 0, 0.06)`.
+- **URDF inertials**: recomputed piece by piece (Damiao catalogue motor masses, aluminium shank plates and hip brackets, carbon thigh and pelvis plates), see [notes (Chinese)](humanoid/upper_body/README.md#原双足-urdf). The checkpoints were trained on the earlier values (`8.92 kg`, `1.0 kg` battery). In MuJoCo `crouch_stand_v1` and `walk_v7` up to `0.4 m/s` behave the same on both; faster than that `walk_v7` falls more often under pushes (`0.7 m/s`: `15/96` instead of `8/96`), so retrain before walking fast.
 
 ---
 

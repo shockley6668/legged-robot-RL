@@ -90,7 +90,7 @@ def write():
     root=ET.parse(BI+'/urdf/biped.urdf').getroot(); root.set('name','SZTU_FSR213Humanoid_Full')
     mj=root.find('mujoco/compiler'); mj.attrib.pop('meshdir',None); mj.set('strippath','false'); mj.set('fusestatic','false')
     RE='../meshes/biped/'
-    for j in list(root.findall('joint')):                # the 1.0 kg TB47 lump behind the old rear pod: replaced by the two TB48 in the backpack
+    for j in list(root.findall('joint')):                # the TB47 lump behind the old rear pod: replaced by the two TB48 in the backpack
         if j.get('type')=='fixed':
             c=j.find('child').get('link'); root.remove(j); [root.remove(l) for l in root.findall('link') if l.get('name')==c]
     for me in root.iter('mesh'): me.set('filename',RE+os.path.basename(me.get('filename')))

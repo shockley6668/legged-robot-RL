@@ -35,9 +35,9 @@
   "pelvis_plates": {"mat": "cf", "source": "实物照片和 CAD 外观"}
  },
  "original_biped": {
-  "_说明": "只用于 resources/biped/urdf/biped.urdf（build_biped.py）。骨盆和电池沿用项目原来的总质量和重心，称重后改这里",
+  "_说明": "只用于 resources/biped/urdf/biped.urdf（build_biped.py）。骨盆沿用项目原来的总质量和重心，电池按 DJI 官网；称重后改这里",
   "base_link": {"g": 2500, "com_mm": [9.7, -0.5, 21.0], "source": "原 biped.urdf；按零件加起来 2.26 kg，差额约 0.24 kg 是电路板、线和螺丝，按放在前舱算"},
-  "battery": {"g": 1000, "com_mm": [-140, 0, 60], "size_mm": [40, 60, 120], "source": "原 biped.urdf；DJI 官网 TB47D 只有 600 g，需要确认多出的 400 g 是什么"},
+  "battery": {"g": 600, "com_mm": [-140, 0, 60], "size_mm": [40, 60, 120], "source": "DJI 官网 TB47D 600 g（2026-12-22 确认按 600 g）；原 biped.urdf 是 1000 g。位置和尺寸沿用原 biped.urdf"},
   "covers_mat": "print", "foot_mat": "print", "foot_disc_mat": "cf"
  },
  "fasteners_and_wires_g": {

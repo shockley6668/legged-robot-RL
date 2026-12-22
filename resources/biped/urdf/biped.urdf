@@ -318,8 +318,8 @@
   <link name="battery_link">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="1" />
-      <inertia ixx="1.500000e-03" ixy="0.000000e+00" ixz="0.000000e+00" iyy="1.333333e-03" iyz="0.000000e+00" izz="4.333333e-04" />
+      <mass value="0.6" />
+      <inertia ixx="9.000000e-04" ixy="0.000000e+00" ixz="0.000000e+00" iyy="8.000000e-04" iyz="0.000000e+00" izz="2.600000e-04" />
     </inertial>
     <collision>
       <geometry>

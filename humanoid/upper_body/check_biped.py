@@ -42,7 +42,7 @@ s=mujoco.MjSpec.from_file(U); s.compiler.balanceinertia=0; s.compiler.fusestatic
 A=s.compile(); s2=s.copy()
 for l in L:
     b=s2.body(l); b.explicitinertial=0; M=0; k=-1 if l[0]=='R' else 1; P=[]
-    if l=='battery_link': b.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX,size=[.02,.03,.06],mass=1.); continue
+    if l=='battery_link': b.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX,size=[.02,.03,.06],mass=.6); continue
     m=trimesh.load(D+f'meshes/{l}.STL'); m.merge_vertices()
     for p in m.split(only_watertight=False):
         if np.prod(p.extents)<1e-6: continue
