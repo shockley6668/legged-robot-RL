@@ -4,6 +4,7 @@
 
 **Headless 10-DoF Bipedal Robot Reinforcement Learning Framework**
 Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick any algorithm from one unified `main.py`.
+Now with a **full-humanoid design** (upper body, grippers, CAD, URDF, MJCF) in [`humanoid/`](#full-humanoid-humanoid).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -56,6 +57,40 @@ Hardware build guide & design details: [Zero to One: Building a Bipedal Robot wi
 
 ---
 
+## Full Humanoid (`humanoid/`)
+
+A complete upper body designed on top of the biped above. The load-bearing leg structure and motors are kept; the printed shells are redesigned.
+
+| Front | Back (Twin TB48 Backpack) | Arms & Grippers |
+| :---: | :---: | :---: |
+| <img src="humanoid/upper_body/docs/render_front_iso.png" height="320" alt="Full humanoid, front view"/> | <img src="humanoid/upper_body/docs/render_back_iso.png" height="320" alt="Full humanoid, back view with two battery packs"/> | <img src="humanoid/upper_body/docs/render_wave.png" height="320" alt="Full humanoid raising its right arm"/> |
+
+- **Size**: `15.2 kg` with two batteries, `779 mm` tall standing straight.
+- **DoF**: `21` joints (legs `10`, waist `1`, arms `4×2`, neck `2`) + one gripper motor per hand.
+- **Upper-body actuators (Damiao, 24 V)**: `8×` J4310 shoulders & elbows, `4×` J3507 neck & grippers, `1×` J6006 waist.
+- **Waist**: RA5008 crossed-roller bearing carries the bending load; cables pass through its `Ø36 mm` bore.
+- **Hard stops**: waist, shoulders, elbows and neck, all just outside the software limits.
+- **Grippers**: rack and pinion, `0–48 mm` opening, about `22 N` rated force per finger, `0.5 kg` suggested payload per hand.
+- **Battery**: `2×` DJI TB48, slide out sideways from the backpack. Do not wire them directly in parallel; use an ideal-diode (OR-ing) board.
+- **Compute**: RDK S100 behind the chest cover, RDK X5 + RDK stereo camera (GS130WI) in the head.
+
+**Files**: [Fusion `.f3d`](humanoid/upper_body/cad/humanoid_full.f3d) · [STEP](humanoid/upper_body/cad/humanoid_full.step) · [per-part STL](humanoid/upper_body/meshes/parts) · [URDF](humanoid/upper_body/urdf/humanoid.urdf) · [MJCF](humanoid/upper_body/mjcf/humanoid.xml) · [design notes (Chinese)](humanoid/upper_body/README.md)
+
+**`walk_v7` on the full humanoid** (MuJoCo, no retraining, leg gains `×2.3`, stance trim `0.09 rad`, one `30 s` run per case):
+
+| Payload | `STAND` | `FWD 0.4` | `FWD 0.7` | `YAW 0.5` | `SIDE 0.25` | `BACK -0.3` |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.50`) | pass (`vy=+0.16`) | pass (`vx=-0.38`) |
+| `0.5 kg` per hand | pass | **fell at `7.8 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
+
+**Honest status & limitations**:
+- **Design only**: not built yet. Checked for interference, joint travel, battery removal and cable paths in CAD; waist strength is a hand calculation, no FEA.
+- **Needs retraining**: fast walking and walking with a payload require a policy trained on the new URDF.
+- **Knee load**: `7.8 Nm` RMS at `FWD 0.4`, close to the motor's `8 Nm` rating, so watch the temperature on long walks.
+- **Measure before printing**: the TB48 outline is estimated from the manual drawing.
+
+---
+
 ## Repository Structure (LeRobot-Style)
 
 ```text
@@ -67,6 +102,9 @@ legged-robot-RL/
 │   └── demos/                   # 1.0× real-time GIFs & velocity/force waveforms
 ├── resources/
 │   └── biped/                   # Headless URDF + STL meshes
+├── humanoid/                    # Full humanoid: CAD, STL, URDF, MJCF, checks
+│   ├── upper_body/              # Models, build scripts, interference & walking checks
+│   └── tools/                   # Fusion rebuild, export & assembly pipeline
 ├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models
 └── biped_rl/
     ├── registry.py              # @register_algo registry (lazy Isaac Lab imports)
