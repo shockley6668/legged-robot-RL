@@ -16,9 +16,10 @@
   "power_oring_board_40A": {"g": 80, "status": "估计", "source": ""},
   "dcdc_15V10A_S100": {"g": 90, "status": "估计", "source": ""},
   "dcdc_5V5A_X5": {"g": 40, "status": "估计", "source": ""},
-  "arm_mcu_STM32H7_board": {"g": 60, "status": "估计", "source": ""},
-  "leg_mcu_DM_MC02": {"g": 30, "status": "估计", "source": ""},
-  "leg_power_split_board": {"g": 40, "status": "估计", "source": ""},
+  "arm_mcu_STM32H7_board": {"g": 35, "status": "估计", "source": "DM-MC02 裸板 19.5 g（达妙说明书），插头和螺丝按 15 g 估"},
+  "leg_mcu_DM_MC02": {"g": 35, "status": "估计", "source": "同上"},
+  "leg_power_split_board": {"g": 50, "status": "估计", "source": "PCB 约 21 g（100x50x1.6 mm，2 oz 铜），接插件和电容约 29 g"},
+  "neck_boot_tpu": {"g": 11.5, "status": "估计", "source": "9.6 cm³ TPU，按 1200 kg/m³"},
   "battery_pull_ribbon": {"g": 2, "status": "估计", "source": ""}
  },
  "density_kg_m3": {

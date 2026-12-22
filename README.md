@@ -73,6 +73,8 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 - **Hard stops**: waist, shoulders, elbows and neck, all just outside the software limits.
 - **Grippers**: rack and pinion, `0–48 mm` opening, about `22 N` rated force per finger, `0.5 kg` suggested payload per hand.
 - **Battery**: `2×` DJI TB48, slide out sideways from the backpack. Do not wire them directly in parallel; use an ideal-diode (OR-ing) board.
+- **Leg power & CAN splitter**: own board (`100×50 mm`, 24 V + 3× CAN, EasyEDA project and Gerbers in [`humanoid/electronics/`](humanoid/electronics/leg_power_board/README.md)); passes DRC/ERC, not manufactured or tested yet.
+- **Board mounts**: hole patterns of the RDK S100, RDK X5 and DM-MC02 taken from the official drawings.
 - **Compute**: RDK S100 behind the chest cover, RDK X5 + RDK stereo camera (GS130WI) in the head.
 
 **Files**: [Fusion `.f3d`](humanoid/upper_body/cad/humanoid_full.f3d) · [STEP](humanoid/upper_body/cad/humanoid_full.step) · [per-part STL](humanoid/upper_body/meshes/parts) · [URDF](humanoid/upper_body/urdf/humanoid.urdf) · [MJCF](humanoid/upper_body/mjcf/humanoid.xml) · [design notes (Chinese)](humanoid/upper_body/README.md)
@@ -81,15 +83,16 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 
 | Payload | `STAND` | `FWD 0.4` | `FWD 0.7` | `YAW 0.5` | `SIDE 0.25` | `BACK -0.3` |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.49`) | pass (`vy=+0.16`) | pass (`vx=-0.38`) |
-| `0.5 kg` per hand | pass | **fell at `6.4 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
+| Empty hands | pass | pass (`vx=+0.24`) | **fell at `2.6 s`** | pass (`wz=+0.50`) | pass (`vy=+0.16`) | pass (`vx=-0.39`) |
+| `0.5 kg` per hand | pass | **fell at `5.8 s`** | — | pass (`wz=+0.47`) | — | pass (`vx=-0.20`) |
 
 **Honest status & limitations**:
 - **Design only**: not built yet. Checked for interference, joint travel, battery removal and cable paths in CAD; waist strength is a hand calculation, no FEA.
 - **Needs retraining**: fast walking and walking with a payload require a policy trained on the new URDF.
 - **Knee load**: `8.0 Nm` RMS at `FWD 0.4`, right at the motor's `8 Nm` rating, so watch the temperature on long walks.
 - **URDF inertials**: computed from the CAD solids and catalogue motor masses, cross-checked by [`check_urdf.py`](humanoid/upper_body/check_urdf.py). Board, camera, screw and wire masses are estimates; weigh them and edit [`masses.json`](humanoid/upper_body/masses.json).
-- **Measure before printing**: the TB48 outline is estimated from the manual drawing.
+- **Measure before printing**: the TB48 outline is estimated from the manual drawing. The OR-ing board and DC-DC modules are not chosen yet, so they sit on slotted mounts.
+- **No parking stand**: nothing under the pelvis carries the robot when powered off; use a stand or a hoist.
 
 ---
 
@@ -105,6 +108,7 @@ legged-robot-RL/
 ├── resources/
 │   └── biped/                   # Headless URDF + STL meshes
 ├── humanoid/                    # Full humanoid: CAD, STL, URDF, MJCF, checks
+│   ├── electronics/             # Leg power & CAN splitter board (EasyEDA)
 │   ├── upper_body/              # Models, build scripts, interference & walking checks
 │   └── tools/                   # Fusion rebuild, export & assembly pipeline
 ├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models

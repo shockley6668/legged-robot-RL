@@ -38,6 +38,7 @@ def engrave(T,chest):
     if isinstance(chest,Dummy): return
     A=(86.,214.); V0=33.; up=lo=(1.,0,0.)
     def g(q,n,L,zc,a0,a1,op):
+        if isinstance(q,Dummy): return
         pl,sg=tilt_plane(q.c,*A,n); polys(q,pl,sg,L,V0,zc,n,A[0],A[1],a0,a1,op)
     sh=[[BADGE['shield']]]; Z1,Z2,Z3=237.,211.,201.5          # script z = world - 32
     g(chest,up,sh,Z1,-.9,1,CUT); g(chest,lo,BADGE['text'],Z2,-.7,1,CUT); g(chest,lo,BADGE['text2'],Z3,-.7,1,CUT)
@@ -83,8 +84,9 @@ def backpack(T):
     for g in(1,-1):
         for z,h_,u0 in(((193,203),198,-27.5),((277,287),282,-29.5)): f.box((-41.3,u0),sp(g,62,69.8),z,JOIN); f.holes('v',[(-31 if h_<220 else -32.5,h_)],2.5,g*70,g*61)
         for z in((104,113),(232,244)): f.box((-51.6,-41),sp(g,60 if (g>0)==(z[0]>200) else 57,68.6),z,JOIN); f.holes('v',[(-47,(z[0]+z[1])/2)],2.5,g*68.7,g*59)
-    f.ext('u',[rect((-32,32),(214,262)),rect((-40,-10),(170,188)),rect((10,40),(170,188))],-50,-36,CUT)                        # cable and cooling windows
+    f.ext('u',[rect((-32,32),(240,262)),rect((-40,-10),(170,188)),rect((10,40),(170,188)),rect((2,26),(205,229))],-50,-36,CUT)      # cable windows, vent behind the arm MCU
     f.cyl('z',0,0,43.5,160,167,CUT)                                                                  # clears the waist flange
+    mc02(Part(T,'arm_mcu_STM32H7_board_DM_MC02','pcb',1,O),f,-37.3,1,6,217,1,1)
     big=f.tool('z',[rect((-112,-43),(-80,80))],90,310); vol=f.tool('z',[rect((-102.8,-20),(-68.5,68.5))],98,300)
     f.round_(vol,5.5,lambda e:abs(e.pointOnEdge.x*10-CX+102.8)<1e-3 or (e.boundingBox.maxPoint.x-e.boundingBox.minPoint.x)*10>50); f.bool(big,vol,'cut'); f.bool(f.body,big,'cut')   # follow the shell inside
     # shell
@@ -101,15 +103,22 @@ def backpack(T):
         p.holes('v',[(-47,108.5),(-47,238)],3.4,g*66,g*73)
         p.ext('u',[rect(sp(g,-54,-10),((236 if g>0 else 130)+i*7,(239 if g>0 else 133)+i*7)) for i in range(5)],-108,-100,CUT)
         q=Part(T,'backpack_lamp_'+('L' if g>0 else 'R'),'accent',g,O); q.box((-106.3,-105.42),(40,54),(281,285))
-    b=Part(T,'power_oring_board_40A','pcb'); b.box((-32,26),(-25,25),(180,194)); b.c.attributes.add('hum','kg','0.080')
-    b=Part(T,'dcdc_15V10A_S100','pcb'); b.box((-26,27),(36,67),(163,185)); b.c.attributes.add('hum','kg','0.090')
-    b=Part(T,'dcdc_5V5A_X5','pcb'); b.box((-26,24),(-64,-36),(163,177)); b.c.attributes.add('hum','kg','0.040')
+    b=Part(T,'power_oring_board_40A','pcb',1,O); b.box((-18,28),(-29,29),(183,197)); b.c.attributes.add('hum','kg','0.080')     # on the tray, 3 mm standoffs
+    b=Part(T,'dcdc_15V10A_S100','pcb',1,O); b.box((4,25.8),(5,58),(202,233)); b.c.attributes.add('hum','kg','0.090')              # both converters hang on the back of the S100 mount
+    b=Part(T,'dcdc_5V5A_X5','pcb',1,O); b.box((11.8,25.8),(-56,-6),(203,231)); b.c.attributes.add('hum','kg','0.040')
 def arcs(x0,amp,z0,z1,n,side):
     """bellows edge from z0 to z1, bulging to +x (side=1) or -x"""
     o=[]; h=(z1-z0)/n
     for i in range(n):
         for j in range(6): o.append((x0+side*amp*math.sin(math.pi*j/6),z0+h*(i+j/6)))
     o.append((x0,z1)); return o
+def mc02(b,holder,u0,d,v0,z0,sx,sy,kg='0.035'):
+    """DM-MC02 (56x40, 4x D2.5 on 36x36, off centre) on 4 mm bosses of `holder`; u0 = boss root, d = side the components face, board x -> sx*v, board y -> sy*z. M2x8 into D1.6"""
+    h=[(v0+sx*x,z0+sy*y) for x in(-10.2,25.8) for y in(-18,18)]; p=u0+d*4; f=p+d*1.6; R=lambda x,y: rect(tuple(sorted((v0+sx*x[0],v0+sx*x[1]))),tuple(sorted((z0+sy*y[0],z0+sy*y[1]))))
+    for a,c_ in h: holder.cyl('u',a,c_,3,u0-d*.5,p,JOIN)
+    holder.holes('u',h,1.6,u0-d*3.4,p+d)
+    b.ext('u',[R((-28,28),(-20,20))],p,f); b.holes('u',h,2.5,p-d,f+d)
+    b.ext('u',[R((-27,22),(-15,15))],f,f+d*4.5,JOIN); b.ext('u',[R((-28,-16),(-19.5,-8)),R((-28,-16),(8,19.5))],f,f+d*10.5,JOIN); b.ext('u',[R((-12,12),(14.5,20))],f,f+d*6,JOIN); b.c.attributes.add('hum','kg',kg)
 def lower(root):
     def link(n):
         o=root.occurrences.addNewComponent(adsk.core.Matrix3D.create()); o.component.name=n; return o.component
@@ -124,25 +133,39 @@ def lower(root):
         for u,z in fh: c.cyl('v',u,z,4.6,g*57,g*62.4,JOIN)
         c.holes('v',fh,2.5,g*56,g*66)
     c.ext('u',[rect((-34,34),(20+i*7,23+i*7)) for i in range(4)],60,90,CUT)
-    b=Part(B,'leg_power_split_board','pcb',1,O); b.box((45,57),(-25,25),(-20,20)); b.c.attributes.add('hum','kg','0.040')
+    for g in(1,-1): c.ext('v',[rect((40,77.2),(41.8,58.6)),rect((40,63.2),(-41.4,-28.4))],g*62,g*66,CUT)          # room for the bracket ears
+    # electronics/leg_power_board: PCB x (board) = robot y, PCB y = z; board centre at z 15, component side to the front
+    PX,PZ=47.,15.; ph=[(v,PZ+w) for v in(-46,46) for w in(-21,9)]
+    b=Part(B,'leg_power_split_board','pcb',1,O); b.ext('u',[rect((-50,50),(PZ-25,PZ+25))],PX,PX+1.6); b.holes('u',ph,3.4,PX-1,PX+3); f_=PX+1.6
+    b.ext('u',[rect((v-7,v+7),(PZ+16.9,PZ+25.7)) for v in(-41,-24.5,7.9,24.4,40.9)],f_,f_+5.2,JOIN); b.ext('u',[rect((-16.05,-.55),(PZ+11.5,PZ+25.7))],f_,f_+8.1,JOIN)      # 5x XT30(2+2), XT60
+    b.ext('u',[rect((-42.2,-28.8),(PZ-24.8,PZ-20.8)),rect((-19.9,-14.1),(PZ-24.2,PZ-20.2)),rect((8.8,17.2),(PZ-24.2,PZ-20.2)),rect((29.1,34.9),(PZ-24.2,PZ-20.2)),rect((-3.8,3.8),(PZ-19.5,PZ-13.5))],f_,f_+4.2,JOIN)   # XT30, 3x GH1.25, DIP switch
+    b.ext('u',[rect((-40,-31),(PZ-30.8,PZ-24.7))],f_,f_+5.2,JOIN); b.ext('u',[rect((v-5.2,v+5.2),(PZ-14.7,PZ-4.3)) for v in(-25.5,31)],f_,f_+10.5,JOIN); b.c.attributes.add('hum','kg','0.040')
+    for g,n in((1,'L'),(-1,'R')):                              # M3x12 from outside through the free side-plate holes, board on 4x M3x8 from the front
+        q=Part(B,'leg_board_bracket_PA12CF_print_'+n,'print_dark',g,O); q.box((41,54),(61.5,65.2),(-41,58)); q.ext('v',[poly((44,-40.6),(57.1,-40.4),(57.1,-29.2),(44,-24))],59.2,65.2,JOIN); q.cyl('v',57.1,-34.8,5.6,59.2,65.2,JOIN)
+        q.ext('v',[poly((44,40),(71,46.7),(71,57.9),(44,58))],59.2,65.2,JOIN); q.cyl('v',71,52.3,5.6,59.2,65.2,JOIN)
+        q.box((54.5,64),(58,66),(-42,-38.8),CUT)                                                              # stays above the floor of the front cover
+        q.box((41,45),(42.5,62),(-11,-1),JOIN); q.box((41,45),(42.5,62),(19,27.5),JOIN)
+        for z in(-6,24): q.cyl('u',46,z,3.5,44.5,PX,JOIN)
+        q.holes('u',[(46,-6),(46,24)],2.5,40,48); q.holes('v',[(57.1,-34.8),(71,52.3)],2.5,58,66)
     # rear: flush cover instead of the old rear pod, carries the leg controller
     ro=[(-60,78.5),(-70,78.5),(-76.5,68),(-76.5,2),(-60,-45),(-50,-55.3),(-47.6,-55.3)]; ri=[(-59,76),(-68.8,76),(-74,67.3),(-74,2.4),(-57.9,-43.6),(-47,-54.5)]
     c=Part(B,'pelvis_back_cover_print',PR,1,O); c.ext('v',[poly((-58.5,78.5),*ro[1:],(-47.6,-45.6),(-58.5,-20))],-65,65)
     c.fillet(7,lambda e:abs(e.length-13)<1e-3 and e.pointOnEdge.x*10<-59); c.fillet(4,lambda e:abs(abs(e.pointOnEdge.y*10-.2)-65)<1e-3 and e.boundingBox.maxPoint.x*10<-59.9)
     c.ext('v',[poly((-50,76),*ri[1:-1],(-49.5,-52.9),(-40,-52.9),(-40,76))],-62.2,62.2,CUT)
-    rh=[(-67.5,9),(-67.5,36.7),(-65.8,65.2),(-63.8,-19.8)]
+    rh=[(-65.8,65.2),(-63.8,-19.8)]; mh=[(-67.5,9),(-67.5,36.7)]                 # rh: cover, mh: leg MCU plate (same side-plate holes as before)
     for g in(1,-1):
         for u,z in rh: c.cyl('v',u,z,4.4,g*57,g*62.4,JOIN)
         c.holes('v',rh,2.5,g*56,g*66)
     c.ext('u',[rect((-34,34),(20+i*7,23+i*7)) for i in range(5)],-80,-70,CUT)
     q=Part(B,'pelvis_back_stripe','accent',1,O); q.box((-77.3,-76.52),(-34,34),(8,12))
-    b=Part(B,'leg_mcu_DM_MC02','pcb',1,O); b.box((-71.5,-58),(-20,20),(2,58)); b.c.attributes.add('hum','kg','0.030')
-    for g,n in((1,'L'),(-1,'R')):                              # seat struts, lunar-lander style; same height as the original posts
-        q=Part(B,'landing_strut_print_'+n,'print_dark',g,O); q.box((-41,48),(42,56),(-61,-55.4)); 
-        for u in(-34,42): q.cyl('z',u,46,9,-114,-61,JOIN)
-        q.ext('v',[poly((-34,-61),(-14,-61),(-34,-86)),poly((42,-61),(22,-61),(42,-86))],43,49,JOIN); q.holes('z',[(-30.9,49.6),(1.5,49.6),(31.4,49.6)],3.4,-62,-55); 
-        for u in(-34,42):
-            t=Part(B,'landing_pad_tpu_%s_%s'%(n,'F' if u>0 else 'B'),TP,g,O); t.cyl('z',u,46,15,-120.3,-114); t.fillet(2,lambda e:True)
+    for g in(1,-1): c.ext('v',[rect((-73.2,-40),(2.6,43.4))],g*61.9,g*66,CUT)                                 # room for the plate ends
+    q=Part(B,'leg_mcu_plate_PA12CF_print','print_dark',1,O); q.ext('u',[poly((-65,3),(65,3),(65,43),(44,43),(44,60),(-16,60),(-16,43),(-65,43))],-55.5,-51.5)
+    for g in(1,-1):
+        q.box((-72.6,-51.5),tuple(sorted((g*61.6,g*65))),(3,43),JOIN)
+        for u,z in mh: q.cyl('v',u,z,4.4,g*57,g*62,JOIN)
+        q.holes('v',mh,2.5,g*56,g*66)
+    q.ext('u',[rect((-58,-20),(9,37)),rect((0,24),(24,48))],-57,-50,CUT)                                     # plug side and back of the board stay open
+    mc02(Part(B,'leg_mcu_DM_MC02','pcb',1,O),q,-55.5,-1,4,36,1,-1)
     # ================= legs =================
     for k,sd in((1,'L'),(-1,'R')):
         for i in(0,1): link('%s%d_Link'%(sd,i))
@@ -183,10 +206,12 @@ def lower(root):
         b.ext('v',[('c',0,0,27),poly((-27,0),(27,0),(40,-16),(-38,-16))],.6,5.5,JOIN); b.cyl('v',0,0,38.8,-40,.6,CUT)
         b.box((20,90),(-40,20),(-41,-37.2),CUT); b.box((-70,-20),(-40,20),(-41,-37.2),CUT)
         ap=[('c',0,0,22),poly((-22,0),(22,0),(30,-31),(-28,-31))]; b.ext('v',ap,5.5,8.7,CUT)
-        out6=ring(6,9.95,30); fx=[(-19,-24),(21,-24)]; b.holes('v',[(q,p_) for p_,q in ring(6,9.95,0)],3.4,0,6); b.cyl('v',0,0,5,0,6,CUT); b.holes('v',fx,2.5,.6,6)
+        out6=ring(6,9.95,30); fx=[(-19,-24),(21,-24)]; b.holes('v',[(q,p_) for p_,q in ring(6,9.95,0)],3.4,0,6); b.cyl('v',0,0,5,0,6,CUT); b.holes('v',fx,2.5,.6,6); b.holes('v',fx,6.4,8.6,17)                 # driver access through the outer wall
         q=Part(A,'ankle_plate_6061_'+sd,AL,k,o); q.ext('v',[('c',0,0,21.8),poly((-21.8,0),(21.8,0),(29.6,-30.7),(-27.6,-30.7))],5.5,8.5); q.holes('v',[(u,p_) for p_,u in ring(6,9.95,0)]+fx,3.4,5,9); q.cyl('v',0,0,5,5,9,CUT)
-        b.cyl('v',0,0,27.4,8.7,16,CUT)
-        q=Part(A,'ankle_cap_print_'+sd,PR,k,o); q.ext('v',[('c',0,0,27),poly((-27,0),(27,0),(38,-13.3),(-36,-13.3))],8.8,14.8); q.fillet(2.5,outer_edges(q,'v',14.8)); q.ext('v',[('c',0,0,20.5)],8,12.4,CUT); q.cyl('v',0,0,16,14,15,CUT); q.holes('v',[(-23,-6),(23,-6)],2.6,8,16)
+        b.cyl('v',0,0,27.4,8.7,16,CUT); ch=[(-27.5,-6),(27.5,-6)]
+        for u,z in ch: b.cyl('v',u,z,3.2,5.3,8.7,JOIN)
+        b.holes('v',ch,2.1,.6,9)
+        q=Part(A,'ankle_cap_print_'+sd,PR,k,o); q.ext('v',[('c',0,0,27),poly((-27,0),(27,0),(38,-13.3),(-36,-13.3))],8.8,14.8); q.fillet(2.5,outer_edges(q,'v',14.8)); q.ext('v',[('c',0,0,20.5)],8,12.4,CUT); q.cyl('v',0,0,16,14,15,CUT); q.holes('v',ch,2.8,8,16); q.holes('v',ch,5.2,12.6,16)
         q=Part(A,'ankle_ring_'+sd,'accent',k,o); q.cyl('v',0,0,15.8,14.05,15.6); q.cyl('v',0,0,11.5,13,16,CUT)
         for nm,u0,u1 in(('front',20,84),('heel',-62,-20)):
             q=Part(A,'outsole_%s_tpu_%s'%(nm,sd),TP,k,o); m=plan(q,.4,-40.2,-37.2); t_=q.tool('z',[rect((u0+.1,u1-.1) if u0<0 else (u0+.1,u1),(-40,20))],-42,-36); q.bool(m,t_,'and'); q.body=m

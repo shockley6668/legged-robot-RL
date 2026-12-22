@@ -71,6 +71,14 @@ class Part:
             if sel(e): ec.add(e)
         fi=s.c.features.filletFeatures.createInput(); fi.addConstantRadiusEdgeSet(ec,VI(r/10),True)
         s.c.features.filletFeatures.add(fi); s.body=max(s.c.bRepBodies,key=lambda b:b.volume); return s
+    def rev(s,pts):
+        # new body: closed (r,z) polygon turned about the part's z axis
+        c=s.c; pl=c.xZConstructionPlane; pi=c.constructionPlanes.createInput(); pi.setByOffset(pl,VI(s.oy/10*(1 if pl.geometry.normal.y>0 else -1))); pl=c.constructionPlanes.add(pi); pl.isLightBulbOn=False
+        sk=c.sketches.add(pl); sk.isComputeDeferred=True; l=sk.sketchCurves.sketchLines; w=lambda r,z: sk.modelToSketchSpace(s._w('v',r,z)); Q=[w(*p) for p in pts]; a=l.addByTwoPoints(Q[0],Q[1]); q=a
+        for p in Q[2:]: q=l.addByTwoPoints(q.endSketchPoint,p)
+        l.addByTwoPoints(q.endSketchPoint,a.startSketchPoint); ax=l.addByTwoPoints(w(0,pts[0][1]),w(0,pts[0][1]+10)); ax.isConstruction=True; sk.isComputeDeferred=False
+        ri=c.features.revolveFeatures.createInput(sk.profiles.item(0),ax,adsk.fusion.FeatureOperations.NewBodyFeatureOperation); ri.setAngleExtent(False,VI(2*math.pi)); f=c.features.revolveFeatures.add(ri); sk.isVisible=False
+        s.body=f.bodies.item(0); s.body.name=c.name; return s
     # --- multi-body helpers (all tools are consumed) ---
     def tool(s,ax,shapes,a0,a1):
         keep=s.body; s.ext(ax,shapes,a0,a1,NEW); b=s.body; s.body=keep; return b
@@ -107,6 +115,19 @@ def j3507(link,name,ax,p,q,rear,d,k=1):
     m.c.attributes.add('hum','kg','0.150'); return m
 def sector(a0,a1,r0,r1,p=0,q=0,n=12):
     A=[math.radians(a0+(a1-a0)*i/n) for i in range(n+1)]; return poly(*[(p+r1*math.cos(a),q+r1*math.sin(a)) for a in A],*[(p+r0*math.cos(a),q+r0*math.sin(a)) for a in A[::-1]])
+def boot_profile(z0,z1,dr=5.4,stretch=1.0,rv=41.,n=3,rho=.7):
+    """neck bellows, closed (r,z) outline: hem at z0 (runs in the collar groove), n folds, sleeve through the lock ring, clamping flange below z1. stretch>1 = shape for printing: same wall length, folds pulled apart"""
+    ze=z1-5; h=(ze-z0)/(2*n); L=math.hypot(dr,h); h*=stretch; dr=math.sqrt(L*L-h*h); up=2*n*h-(ze-z0); C=[(39.2,z0,.5),(rv+.2,z0,.5)]
+    for i in range(1,2*n): C.append((rv+(dr if i%2 else 0),z0+i*h,.3))
+    C+=[(39.9,z0+2*n*h,.3),(39.9,z1-.5+up,.3),(52,z1-.5+up,.5)]; P=[C[0]]
+    for a,b,c in zip(C,C[1:],C[2:]):                                                                # round every corner of the centre line
+        u=[(a[0]-b[0]),(a[1]-b[1])]; v=[(c[0]-b[0]),(c[1]-b[1])]; lu,lv=math.hypot(*u),math.hypot(*v); u=[x/lu for x in u]; v=[x/lv for x in v]; ha=math.acos(max(-1,min(1,u[0]*v[0]+u[1]*v[1])))/2
+        t=rho/math.tan(ha); m=[u[0]+v[0],u[1]+v[1]]; lm=math.hypot(*m); o=(b[0]+m[0]/lm*rho/math.sin(ha),b[1]+m[1]/lm*rho/math.sin(ha)); a0=math.atan2(b[1]+u[1]*t-o[1],b[0]+u[0]*t-o[0]); a1=math.atan2(b[1]+v[1]*t-o[1],b[0]+v[0]*t-o[0]); d=(a1-a0+math.pi)%(2*math.pi)-math.pi
+        P+=[(o[0]+rho*math.cos(a0+d*i/6),o[1]+rho*math.sin(a0+d*i/6),b[2]) for i in range(7)]
+    P.append(C[-1]); A=[];B_=[]
+    for i,(r,z,t) in enumerate(P):
+        p,q=P[max(0,i-1)],P[min(len(P)-1,i+1)]; x,y=q[0]-p[0],q[1]-p[1]; l=math.hypot(x,y); A.append((r-y/l*t,z+x/l*t)); B_.append((r+y/l*t,z-x/l*t))
+    return A+B_[::-1]
 def hard_stop(part,ax,p,q,al,lo,hi,t0,t1,cut=False):
     """end stop: a D6 pin fixed at angle al (r 25) on the stator side runs in a free arc of the moving bracket; the joint turns lo..hi deg, +3 deg margin"""
     w0,w1=al-hi-9.9,al-lo+9.9
@@ -128,7 +149,7 @@ def build(root):
         o=root.occurrences.addNewComponent(adsk.core.Matrix3D.create()); o.component.name=n; return o.component
     # ---------------- waist, fixed to the pelvis ----------------
     W=link('waist_base_link')
-    b=Part(W,'waist_base_6061',AL); b.cyl('z',0,0,45.5,97.5,S)
+    b=Part(W,'waist_base_6061',AL); b.cyl('z',0,0,46,97.5,S)
     ft=[(x-CX,y-CY) for x,y in FOOT]
     b.ext('z',[poly(*[(ft[0][0],ft[0][1]+7),(10,44),(10,-44),(ft[1][0],ft[1][1]-7)])],97.5,S,JOIN)
     for p in ft: b.cyl('z',p[0],p[1],8 if p[0]>0 else 7,89.9,S,JOIN)
@@ -136,7 +157,7 @@ def build(root):
     b.holes('z',ft,3.3,89.9,102.5)
     b.holes('z',ring(6,34),3.4,96,S+1)
     hs=[(42*math.cos(math.radians(a)),42*math.sin(math.radians(a))) for a in (0,68,112,180,248,292)]
-    b.holes('z',hs,3.4,96,S+1)
+    b.holes('z',hs,3.4,96,S+1); b.holes('z',ring(6,34),6.2,96,100.5); b.holes('z',hs,5.8,96,100.5)     # screw heads sunk into the underside
     b.box((-8,8),(-50,50),(97,101.5),CUT)   # cable exit, keeps a 4 mm bridge
     m=Part(W,'DM-J6006-2EC_waist_yaw',MO); m.cyl('z',0,0,28.5,95,S); m.cyl('z',0,0,38,S,130,JOIN); m.cyl('z',0,0,20.5,130,131,JOIN); m.cyl('z',0,0,14,131,131.5,JOIN)
     m.holes('z',ring(6,34),2.5,S,S+3.5); m.holes('z',ring(6,10),2.5,126.5,131.5); m.c.attributes.add('hum','kg','0.335')
@@ -162,12 +183,13 @@ def build(root):
     b.holes('z',[(u,v) for u in(-30,30) for v in(-66,66)],3.4,147,152); b.ext('z',[rect((-24,24),(32,58)),rect((-24,24),(-58,-32))],147,152,CUT)
     b=Part(T,'torso_top_plate_CF4',CF); b.box((-36,36),(-70,70),(264,268)); b.cyl('z',0,0,16,263,269,CUT); b.holes('z',ring(4,20.5,45)+ring(4,34.5,45),3.4,263,269)
     b.holes('z',[(u,v) for u in(-31,31) for v in(-66,66)],3.4,263,269); b.ext('z',[rect((-26,26),(34,56)),rect((-26,26),(-56,-34))],263,269,CUT)
+    b.ext('z',[rect((-14,14),(25,36)),rect((-15,-5),(-36,-25))],263,269,CUT)                              # neck cables come up inside the bellows
     for k,sd in ((1,'L'),(-1,'R')):
         b=Part(T,'side_plate_CF4_'+sd,CF,k); b.box((-36,36),(70,74),(147.5,268)); b.cyl('v',0,ZS,18.5,69,75,CUT)
         b.holes('v',ring(6,25,30,0,ZS),3.4,69,75); b.ext('v',[rect((-24,24),(163,197))],69,75,CUT)
         b.holes('v',[(25*math.cos(math.radians(55)),ZS+25*math.sin(math.radians(55)))],6,69,75)
         b.holes('v',[(-16,155.5),(16,155.5),(-22,260.5),(22,260.5),(-31,180),(31,180),(-32.5,250),(32.5,250)],3.4,69,75)
-        b=Part(T,'corner_rail_bottom_'+sd,AL,k); b.box((-36,36),(62,70),(151.5,159.5)); b.holes('v',[(-16,155.5),(16,155.5)],2.5,70,62); b.holes('z',[(-30,66),(30,66)],2.5,151.5,159.5); b.holes('u',[(66,156.3)],2.5,36,27)
+        b=Part(T,'corner_rail_bottom_'+sd,AL,k); b.box((-36,36),(62,70),(151.5,159.5)); b.holes('v',[(-16,155.5),(16,155.5)],2.5,70,62); b.holes('z',[(-30,66),(30,66),(-8,66),(8,66)],2.5,151.5,159.5); b.holes('u',[(66,156.3)],2.5,36,27)
         for g,gn in((1,'F'),(-1,'B')):
             b=Part(T,'corner_block_top_%s%s'%(sd,gn),AL,k); b.box(tuple(sorted((g*17,g*36))),(62,70),(256,264)); b.holes('v',[(g*22,260.5)],2.5,70,62); b.holes('z',[(g*31,66)],2.5,256,264); g>0 and b.holes('u',[(66,260)],2.5,36,29)
         j4310(T,'DM-J4310-2EC_shoulder_pitch_'+sd,'v',0,ZS,25,1,k)
@@ -183,20 +205,27 @@ def build(root):
             c.ext('z',[rect((27.5 if z[0]<220 else 29.5,39),(v[0]+(.2 if v[0]<0 else 0),v[1]-(.2 if v[1]>0 else 0))),rect((36.5,39),(62,73) if v[0]>0 else (-73,-62))],z[0],z[1],JOIN)
         c.holes('v',[(31,198),(32.5,282)],2.5,*((70,61.5) if v[0]>0 else (-70,-61.5)))
     c.ext('u',[rect((-40,40),(182+i*6,185+i*6)) for i in range(5)],70,95,CUT); c.ext('u',[('c',0,258,11)],80,90,CUT)
-    for g in(1,-1): c.ext('v',[rect((44,58),(214+i*8,218+i*8)) for i in range(6)],g*60,g*78,CUT)
+    c.ext('v',[rect((44,58),(214+i*8,218+i*8)) for i in range(6)],-60,-78,CUT)
+    w=c.tool('v',[rect((41,66),(178.5,286))],58,80); c.round_(w,5,lambda e:abs(e.length*10-22)<1e-3); c.bool(c.body,w,'cut')       # S100 port window, robot left
     q=Part(T,'chest_badge_ring','accent',1,OW); q.cyl('u',0,258,10.9,83.6,87.4); q.cyl('u',0,258,8.4,83,88,CUT)
     q=Part(T,'chest_badge_lamp','light',1,OW); q.cyl('u',0,258,8.3,83.6,86.8)
-    # main computer behind the chest cover: edge-clamped, so no board hole pattern is needed (RDK S100 case; Jetson dev kit fits inside the same outline)
-    b=Part(T,'RDK_S100_envelope_120x121x51','camera',1,OW); b.box((31.5,82.5),(-60,60),(170.7,291.7)); b.c.attributes.add('hum','kg','0.500')
-    m=Part(T,'S100_Jetson_mount_print','print_dark',1,OW); m.box((28.8,31.3),(-61.8,61.8),(170,296)); m.ext('u',[rect((-50,-6),(180,225)),rect((6,50),(180,225)),rect((-50,-6),(236,284)),rect((6,50),(236,284))],28,32,CUT)
+    # main computer: bare RDK S100 on its four corner holes (112.4 x 112.4, M3), 14 mm bosses; ports to the robot's left. 4 screws at the ears release the whole module
+    SV,SZ,SU=-2.,231.7,46.8; sh=[(SV+a*56.2,SZ+b_*56.2) for a in(1,-1) for b_ in(1,-1)]                       # board x -> +z, board y -> -y
+    b=Part(T,'RDK_S100_envelope_120x120','camera',1,OW); b.ext('u',[rect((SV-60,SV+60),(SZ-60,SZ+60))],SU,SU+1.5); b.holes('u',sh,3.4,SU-1,SU+3)
+    b.ext('u',[rect((SV-50,SV+58),(SZ-50,SZ+50))],SU+1.5,SU+8,JOIN); b.ext('u',[rect((SV-50,SV+50),(SZ-50,SZ+50))],SU-8,SU,JOIN)
+    b.ext('u',[rect((-62,31),(183.7,264.7))],SU+1.5,SU+30.5,JOIN); b.ext('u',[rect((41,59.5),(180,285))],SU+1.5,SU+17,JOIN); b.c.attributes.add('hum','kg','0.500')
+    m=Part(T,'S100_mount_print','print_dark',1,OW); m.box((28.8,32.8),(-61.8,61.8),(170,296)); m.ext('u',[rect((-48,-6),(182,197)),rect((6,44),(182,197)),rect((-48,-6),(240,282)),rect((6,44),(240,282))],28,34,CUT)
+    for v,z in sh: m.cyl('u',v,z,3.6,32,SU,JOIN)
+    m.holes('u',sh,2.5,30,SU+1)
+    m.ext('u',[rect((v-7,v+7),(z-1.7,z+1.7)) for v in(-50,-14,14,50) for z in(206,229)],28,34,CUT)                   # slots for the two DC/DC converters
     for g in(1,-1):
         sp=lambda a,b_: tuple(sorted((g*a,g*b_)))
         m.box((31,39.3),sp(60.3,61.8),(170,296),JOIN)
         for z,h_ in(((171,177.3),174.3),((288.5,295.5),292)): m.box((36.3,39.3),sp(60.3,69.5),z,JOIN); m.holes('u',[(g*66,h_)],3.4,36,40)
     engrave(T,c)
     backpack(T)
-    b=Part(T,'arm_mcu_STM32H7_board','pcb'); b.box((-34,26),(-22.5,22.5),(163,176)); b.c.attributes.add('hum','kg','0.060')
-    b=Part(T,'electronics_tray_print',PR); b.box((-34,28),(-68,68),(160,162.5)); b.ext('z',[rect((-20,22),(23.5,35)),rect((-20,22),(-35,-23.5))],159,163,CUT)      # trunk / arm cable slots beside the MCU
+    b=Part(T,'electronics_tray_print',PR,1,OW); b.box((-34,28),(-69.6,69.6),(177.5,180)); b.ext('z',[rect((-20,22),(35,56)),rect((-20,22),(-56,-35)),rect((-4,14),(18,36))],177,181,CUT)      # trunk / arm cable slots beside the OR-ing board; notch: the trunk bends down into the waist bore
+    b.holes('z',[(u,v) for u in(-8,8) for v in(-66,66)],3.4,177,181); b.ext('z',[rect((u-5,u+5),(v-1.7,v+1.7)) for u in(-11,21) for v in(-25,25)],177,181,CUT)               # 4x M3 into the bottom rails; slots for the OR-ing board
     # ---------------- arms ----------------
     for k,sd in((1,'L'),(-1,'R')):
         A=link('%s_shoulder_pitch_link'%sd)
@@ -226,10 +255,12 @@ def build(root):
         j3507(A,'DM-J3507-2EC_gripper_'+sd,'z',0,gv,E(46),-1,k)
         b=Part(A,'gripper_plate_6061_'+sd,AL,k); b.ext('z',[rect((-31,31),(gv-26,VA+22.8))],E(86.9),E(82.9)); b.cyl('z',0,gv,16,E(88),E(82),CUT)
         for g in(1,-1): b.box(tuple(sorted((g*17,g*23.5))),(VA+16.8,VA+22.8),(E(83),E(60)),JOIN)
-        b.holes('v',gh,2.5,VA+22.9,VA+16); b.holes('z',ring(4,20.5,45,0,gv),3.4,E(88),E(82)); b.holes('z',[(u,gv+v) for u in(-26.5,26.5) for v in(-8,8)],2.5,E(88),E(82))
+        b.holes('v',gh,2.5,VA+22.9,VA+16); b.holes('z',ring(4,20.5,45,0,gv),3.4,E(88),E(82)); b.holes('z',[(u,gv+8) for u in(-26.5,26.5)],2.5,E(88),E(82)); b.holes('z',[(u,gv-8) for u in(-26.5,26.5)],3.4,E(88),E(82))
         p=Part(A,'forearm_gauntlet_print_'+sd,PR,k); p.cyl('z',0,gv,27.8,E(82.7),E(40)); p.cyl('z',0,gv,25.8,E(83),E(32),CUT); p.box((-40,40),(VA+22.7,VA+40),(E(84),E(30)),CUT)
         p.box((-32,-12),(gv-9,gv+9),(E(59),E(42)),CUT); p.ext('u',[rect((gv-14,gv+10),(E(77-i*6),E(74-i*6))) for i in range(2)],15,35,CUT)
         p.box((-24.5,-16.5),(VA+15.5,VA+22.6),(E(82.7),E(59.5)),CUT); p.box((16.5,24.5),(VA+15.5,VA+22.6),(E(82.7),E(59.5)),CUT)
+        for u in(-26.5,26.5): p.cyl('z',u,gv-8,3.7,E(82.7),E(71),JOIN)                    # M3x20 from the palm side
+        p.holes('z',[(u,gv-8) for u in(-26.5,26.5)],2.5,E(83),E(72))
         q=Part(A,'forearm_band_'+sd,'accent',k); q.cyl('z',0,gv,28.7,E(63.5),E(60)); q.cyl('z',0,gv,27.85,E(65),E(59),CUT); q.box((-40,40),(VA+15.4,VA+40),(E(65),E(59)),CUT)
         p=Part(A,'gripper_palm_print_'+sd,PR,k); p.ext('z',[poly((-37,gv-20),(-29,gv-28.5),(29,gv-28.5),(37,gv-20),(37,gv+20),(29,gv+28.5),(-29,gv+28.5),(-37,gv+20))],E(99.5),E(87)); p.fillet(2.5,lambda e:abs(e.boundingBox.minPoint.z-e.boundingBox.maxPoint.z)<1e-5 and e.boundingBox.minPoint.z*10<E(99)+DZ+DW)
         p.cyl('z',0,gv,20.6,E(96.6),E(86),CUT)
@@ -245,8 +276,9 @@ def build(root):
             F=link('%s_finger_%s_link'%(sd,nm)); U=lambda a,b_: tuple(sorted((g*a,g*b_))); VV=lambda a,b_: tuple(sorted((gv+g*a,gv+g*b_)))
             R_=[]; 
             for i in range(-9,3): c0=(i+.5)*math.pi; R_+= [(c0-1.2,19.25),(c0-.42,17.05),(c0+.42,17.05),(c0+1.2,19.25)]
-            t=Part(F,'gripper_rack_m1_%s_%s'%(nm,sd),'pom',k); t.ext('z',[poly(*[(g*u,gv+g*v) for u,v in [(-30,25.9),(-30,19.25)]+R_+[(10.5,19.25),(10.5,25.9)]])],E(95.4),E(88)); t.box(U(2.8,10.2),VV(19.3,25.9),(E(101),E(95.4)),JOIN)
-            t=Part(F,'gripper_finger_%s_%s'%(nm,sd),'print_dark',k); t.box(U(2.5,11.5),VV(-11,26.2),(E(107),E(101)))
+            t=Part(F,'gripper_rack_m1_%s_%s'%(nm,sd),'pom',k); t.ext('z',[poly(*[(g*u,gv+g*v) for u,v in [(-30,25.9),(-30,19.25)]+R_+[(10.5,19.25),(10.5,25.9)]])],E(95.4),E(88)); t.box(U(2.8,10.2),VV(19.3,25.9),(E(103),E(95.4)),JOIN); t.holes('z',[(g*6.5,gv+g*22.6)],2.5,E(104),E(92.5))
+            t=Part(F,'gripper_finger_%s_%s'%(nm,sd),'print_dark',k); t.box(U(2.5,11.5),VV(-11,26.2),(E(107),E(101))); t.box(U(2.5,11.5),VV(16.5,26.2),(E(109),E(106)),JOIN)
+            t.box(U(2.7,10.3),VV(19.2,27),(E(103.1),E(100)),CUT); t.holes('z',[(g*6.5,gv+g*22.6)],3.4,E(110),E(102)); t.holes('z',[(g*6.5,gv+g*22.6)],5.8,E(110),E(107))
             t.ext('v',[poly((g*2.5,E(107)),(g*11.5,E(107)),(g*10.5,E(126)),(g*6.5,E(150)),(g*2.5,E(150)))],gv-11,gv+11,JOIN); t.ext('v',[poly((g*4.5,E(112)),(g*9.3,E(112)),(g*8.6,E(125)),(g*4.5,E(125)))],gv-12,gv+12,CUT)
             t=Part(F,'gripper_pad_tpu_%s_%s'%(nm,sd),TP,k); t.box(U(.15,2.5),VV(-10,10),(E(149),E(108))); t.ext('v',[poly((g*.1,E(113+i*6-.9)),(g*1.1,E(113+i*6)),(g*.1,E(113+i*6+.9))) for i in range(6)],gv-11,gv+11,CUT)
     # ---------------- head ----------------
@@ -260,7 +292,10 @@ def build(root):
     b.holes('v',ring(6,12,30,0,ZN),3.4,19,28); b.cyl('v',0,ZN,5,19,28,CUT); b.holes('z',hp,3.4,ZH-1,ZH+4)
     # inner skeleton: carries camera, RDK X5 tray and both helmet halves
     f=Part(H,'head_frame_print',PR+'_dark'); f.box((-27.5,14),(-62,62),(ZH+3,ZH+7)); f.holes('z',hp,3.4,ZH+2,ZH+8); f.ext('z',[rect((-22,8),(31,46)),rect((-22,8),(-46,-31))],ZH+2,ZH+8,CUT)
-    f.box((-27.5,-25),(-45,45),(HZ-26,ZH+7),JOIN); f.ext('u',[rect((-36,36),(HZ-20,ZH-6))],-28,-24.5,CUT)
+    f.box((-27.5,-25),(-45,45),(HZ-28.5,ZH+7),JOIN); f.ext('u',[rect((-34,14),(HZ-20,ZH-6)),rect((24,36),(HZ-20,ZH-6))],-28,-24.5,CUT)
+    f.ext('u',[rect((-45,-33),(ZH+6,HZ+28.5)),rect((13,25),(ZH+6,HZ+28.5))],-27.5,-25,JOIN); xh=[(v,HZ+z) for v in(-39,19) for z in(-24.5,24.5)]      # RDK X5: 58 x 49 hole pattern, M2x10 into D1.6
+    for v,z in xh: f.cyl('u',v,z,3.2,-32.5,-26,JOIN)
+    f.holes('u',xh,1.6,-33,-25.6)
     eh=[(HU+su*7.5,HZ+sz*8.5) for su in(1,-1) for sz in(1,-1)]
     for g in(1,-1):
         sp=lambda a,b_: tuple(sorted((g*a,g*b_)))
@@ -270,7 +305,7 @@ def build(root):
     c.box((46,50),(-56.5,56.5),(CZ-4,CZ+4),JOIN); c.holes('u',[(-53,CZ),(53,CZ)],2.7,45,51); c.c.attributes.add('hum','kg','0.060')
     for g,n in((1,'L'),(-1,'R')):
         b=Part(H,'camera_lens_'+n,'lens'); b.cyl('u',g*35,CZ,7.25,58.05,61.4); b.cyl('u',g*35,CZ,4.5,61.4,62.45,JOIN); b.c.attributes.add('hum','kg','0.001')
-    x=Part(H,'RDK_X5_envelope_88x60x22','pcb'); x.box((-49.5,-28),(-44,44),(HZ-30,HZ+30)); x.c.attributes.add('hum','kg','0.100')
+    x=Part(H,'RDK_X5_envelope_85x56','pcb'); x.box((-34.1,-32.5),(-42.5,42.5),(HZ-28,HZ+28)); x.holes('u',xh,2.5,-35,-32); x.box((-50.3,-34.1),(24,45.7),(HZ-27,HZ+27),JOIN); x.box((-44.7,-34.1),(-34,24),(HZ-20,HZ+27),JOIN); x.box((-32.6,-29.5),(-34,14),(HZ-19,HZ+19),JOIN); x.c.attributes.add('hum','kg','0.100')
     ZC=HZ-38                                               # helmet base plane
     def half(name,front):
         p=Part(H,name,PR); b=p.drum(0)
@@ -279,7 +314,10 @@ def build(root):
             rim=p.drum(2.0); p.bool(rim,p.drum(-HT),'cut'); p.bool(rim,p.prism(5),'and'); p.bool(b,rim,'join'); p.bool(b,p.prism(.25),'cut')
         p.bool(b,p.tool('z',[rect((-95,95),(-95,95))],ZC-60,ZC),'cut')
         p.bool(b,p.tool('z',[rect((-95,HU+.2),(-95,95)) if front else rect((HU-.2,95),(-95,95))],ZC-70,ZC+140),'cut')
-        p.body=b; p.cyl('z',0,0,36,ZC-1,ZC+3,CUT); p.holes('z',lr,3.4,ZC-1,ZC+3); p.holes('v',eh,3.4,-72,-60); p.holes('v',eh,3.4,72,60); return p
+        p.body=b; p.cyl('z',0,0,38.5,ZC-1,ZC+3,CUT); p.holes('z',lr[:2]+lr[4:],3.4,ZC-1,ZC+3)
+        if not front:
+            for q_ in lr[2:4]: p.cyl('z',*q_,1.6,ZC-3.7,ZC+1,JOIN)                                # locating pegs, no driver access there
+        p.holes('v',eh,3.4,-72,-60); p.holes('v',eh,3.4,72,60); return p
     lr=ring(6,45,30)
     half('helmet_front_print',True)
     p=half('helmet_back_print',False); p.ext('u',[rect((-26,26),(HZ-14+i*7,HZ-11+i*7)) for i in range(5)],-75,-55,CUT)
@@ -290,10 +328,15 @@ def build(root):
         d.cyl('u',77.3,HZ+25,7,HU-10,HU+16,JOIN); d.cyl('u',77.3,HZ+25,5.6,HU+12,HU+17,CUT)          # EVA lamp pod
         d=Part(H,'ear_accent_'+n,'accent',g); d.cyl('v',HU,HZ,17.2,74.05,75.2); d.cyl('v',HU,HZ,13.6,74,76,CUT)
         d=Part(H,'eva_lamp_'+n,'light',g); d.cyl('u',77.3,HZ+25,5.4,HU+12.05,HU+15); d.c.attributes.add('hum','kg','0.003')
-    k=Part(H,'neck_lock_ring',AL); k.cyl('z',0,0,53,ZC-5,ZC); k.cyl('z',0,0,39,ZC-6,ZC+1,CUT); k.holes('z',lr,2.5,ZC,ZC-5)
+    k=Part(H,'neck_lock_ring',AL); k.cyl('z',0,0,53,ZC-4,ZC-1); k.cyl('z',0,0,40.5,ZC-6,ZC+1,CUT); k.holes('z',lr[:2]+lr[4:],2.5,ZC,ZC-5); k.holes('z',lr[2:4],3.6,ZC+.5,ZC-5.5)
     for i in range(12):
         t=math.radians(15+30*i); q=[(53*math.cos(t+w)*m_,53*math.sin(t+w)*m_) for w,m_ in((-.06,.955),(.06,.955),(.06,1.08),(-.06,1.08))]; k.ext('z',[poly(*q)],ZC-6,ZC+1,CUT)
-    g_=Part(T,'neck_collar_print','accent'); g_.cyl('z',0,0,37.5,268,273.5); g_.cyl('z',0,0,31.5,267,275,CUT); g_.box((-3,3),(-34,-27),(268,273.5),JOIN); g_.holes('z',ring(4,34.5,45),2.5,268,272.5)
+    # collar: yaw stop, cable openings and the groove in which the bellows hem slides when the head turns
+    g_=Part(T,'neck_collar_print','accent'); g_.cyl('z',0,0,40.5,268,272.5); g_.cyl('z',0,0,31.5,267,275,CUT); g_.box((-3,3),(-34,-27),(268,273.5),JOIN); g_.holes('z',ring(4,34.5,45),2.5,268,272.5)
+    g_.ext('z',[sector(66,114,29,37.4),sector(-114,-98,29,37.4)],267,274,CUT)
+    for u in((35.8,43),(-43,-35.8)): g_.box(u,(-30,30),(267,268.7),CUT)                                                     # clears the chest cover and the backpack frame
+    w=g_.tool('z',[('c',0,0,45)],269.7,271.); g_.bool(w,g_.tool('z',[('c',0,0,39)],269,272),'cut'); g_.bool(g_.body,w,'cut')
+    b=Part(N,'neck_boot_tpu','soft'); b.rev(boot_profile(270.35,ZC)); b.holes('z',lr,3.6,ZC-2,ZC+1); b.c.attributes.add('hum','kg','0.011')
 COL={'pom':(205,208,212),'sztu':(0,53,146),'soft':(150,156,164),'battery':(44,46,50),'cable':(235,120,30),'boot':(232,234,238),'rack':(24,25,27),'accent':(245,120,25),'visor':(12,14,20),'lens':(30,50,110),'light':(255,250,225),'al':(74,78,84),'cf':(30,30,32),'print':(232,234,238),'motor':(28,29,31),'steel':(180,184,190),'tpu':(240,120,40),'pcb':(20,110,70),'camera':(60,62,66),'print_dark':(18,20,26)}
 #@LOWER@
 def paint(des):

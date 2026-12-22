@@ -28,8 +28,9 @@ DEF={'J_L1':.08/D,'J_L2':.56/D,'J_L3':-1.12/D,'J_L4_ankle':-.57/D,'J_R1':-.08/D,
 def bvh(m):
     b=fcl.BVHModel();b.beginModel(len(m.vertices),len(m.faces));b.addSubModel(m.vertices,m.faces);b.endModel();return b
 W=None;EX=None
+SOFT=('neck_boot_tpu',)                     # folds with the neck: checked at rest (static) only, its stretch and fold room are in neck_boot.py
 def init(ex):
-    global W,EX; W=[(l,n,bvh(m)) for l,n,m in world()]; EX=ex
+    global W,EX; W=[(l,n,bvh(m)) for l,n,m in world() if n not in SOFT]; EX=ex
 def pairs(q,ex=frozenset(),lift=None):
     T=fk(q);O=[]
     for l,n,b in W:

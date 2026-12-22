@@ -1,7 +1,7 @@
 """Minimal client for the Fusion MCP server. usage: fusion_mcp.py METHOD [params.json|-]"""
 import json,sys,urllib.request
 URL="http://127.0.0.1:27182/mcp"
-def rpc(method,params=None,sid=None,notif=False,timeout=600):
+def rpc(method,params=None,sid=None,notif=False,timeout=2400):
     b={"jsonrpc":"2.0","method":method}
     if params is not None:b["params"]=params
     if not notif:b["id"]=1

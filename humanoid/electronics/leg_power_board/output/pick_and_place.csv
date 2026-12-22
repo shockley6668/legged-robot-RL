@@ -1,0 +1,25 @@
+﻿Designator,Device,Footprint,Mid X,Mid Y,Ref X,Ref Y,Pad X,Pad Y,Pins,Layer,Rotation,SMD,Comment,Value,Type,Supplier,Datasheet
+C1,FZ220UF50V90RV0126,CAP-SMD_BD10.0-L10.3-W10.3-FD,-25.5mm,-9.5mm,-25.5mm,-9.5mm,-25.5mm,-5mm,2,T,270,Yes,220uF,220uF,,LCSC,https://item.szlcsc.com/datasheet/FZ220UF50V90RV0126/3708047.html
+C2,FZ220UF50V90RV0126,CAP-SMD_BD10.0-L10.3-W10.3-FD,31mm,-9.5mm,31mm,-9.5mm,31mm,-5mm,2,T,270,Yes,220uF,220uF,,LCSC,https://item.szlcsc.com/datasheet/FZ220UF50V90RV0126/3708047.html
+C3,10uF(106) 50V,C1210,8mm,-9.5mm,8mm,-9.5mm,8mm,-7.983mm,2,T,270,Yes,10uF,10uF,,LCSC,https://atta.szlcsc.com/upload/public/pdf/source/20160218/1457707763339.pdf
+C4,CC0805KRX7R9BB104,C0805,11.5mm,-9.5mm,11.5mm,-9.5mm,11.5mm,-8.5mm,2,T,270,Yes,100nF,100nF,,LCSC,https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html
+D1,SMDJ28A,SMC_L6.9-W5.9-LS7.9-RD,-13.5mm,-9.5mm,-13.5mm,-9.5mm,-13.5mm,-5.814mm,2,T,270,Yes,SMDJ28A,,TVS,LCSC,https://item.szlcsc.com/datasheet/SMDJ28A/224219.html
+D2,PESD1CAN,SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2,-8.5mm,-16mm,-8.5mm,-16mm,-9.45mm,-17mm,3,T,0,Yes,PESD1CAN,,ESD,LCSC,https://item.szlcsc.com/datasheet/PESD1CAN/3388860.html
+D3,PESD1CAN,SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2,39.5mm,-15.5mm,39.5mm,-15.5mm,38.55mm,-16.5mm,3,T,0,Yes,PESD1CAN,,ESD,LCSC,https://item.szlcsc.com/datasheet/PESD1CAN/3388860.html
+D4,PESD1CAN,SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2,7.2mm,-16mm,7.2mm,-16mm,6.25mm,-17mm,3,T,0,Yes,PESD1CAN,,ESD,LCSC,https://item.szlcsc.com/datasheet/PESD1CAN/3388860.html
+J1,XT60PW-M,CONN-TH_XT60PW-M,-8.3mm,12.5mm,-8.3mm,12.5mm,-11.9mm,9.5mm,4,T,270,No,XT60PW-M,,,LCSC,https://item.szlcsc.com/datasheet/XT60PW-M/99942.html
+J2,XT30PW(2+2)-M.G.B,CONN-TH_4P-XT30PW-M,-41mm,15.7mm,-41mm,15.7mm,-36.535mm,14.085mm,4,T,180,No,XT30PW(2+2)-M.G.B,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW(2%252B2)-M.G.B/20526041.html
+J3,XT30PW(2+2)-M.G.B,CONN-TH_4P-XT30PW-M,-24.5mm,15.7mm,-24.5mm,15.7mm,-20.035mm,14.085mm,4,T,180,No,XT30PW(2+2)-M.G.B,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW(2%252B2)-M.G.B/20526041.html
+J4,XT30PW(2+2)-M.G.B,CONN-TH_4P-XT30PW-M,24.4mm,15.7mm,24.4mm,15.7mm,28.865mm,14.085mm,4,T,180,No,XT30PW(2+2)-M.G.B,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW(2%252B2)-M.G.B/20526041.html
+J5,XT30PW(2+2)-M.G.B,CONN-TH_4P-XT30PW-M,40.9mm,15.7mm,40.9mm,15.7mm,45.365mm,14.085mm,4,T,180,No,XT30PW(2+2)-M.G.B,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW(2%252B2)-M.G.B/20526041.html
+J6,XT30PW(2+2)-M.G.B,CONN-TH_4P-XT30PW-M,7.9mm,15.7mm,7.9mm,15.7mm,12.365mm,14.085mm,4,T,180,No,XT30PW(2+2)-M.G.B,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW(2%252B2)-M.G.B/20526041.html
+J7,XT30PW-F20.G.Y,CONN-TH_XT30PW-F-1,-35.5mm,-19.2mm,-35.5mm,-19.2mm,-38mm,-16.7mm,4,T,0,No,XT30PW-F20.G.Y,,,LCSC,https://item.szlcsc.com/datasheet/XT30PW-F20.G.Y/3199518.html
+J8,SM02B-GHS-TB(LF)(SN),CONN-SMD_SM02B-GHS-TB-LF-SN,-17mm,-21.4mm,-17mm,-21.4mm,-17.625mm,-19.725mm,4,T,0,Yes,SM02B-GHS-TB(LF)(SN),,,LCSC,https://item.szlcsc.com/datasheet/SM02B-GHS-TB(LF)(SN)/207058.html
+J9,SM02B-GHS-TB(LF)(SN),CONN-SMD_SM02B-GHS-TB-LF-SN,32mm,-21.4mm,32mm,-21.4mm,31.375mm,-19.725mm,4,T,0,Yes,SM02B-GHS-TB(LF)(SN),,,LCSC,https://item.szlcsc.com/datasheet/SM02B-GHS-TB(LF)(SN)/207058.html
+J10,SM04B-GHS-TB(LF)(SN),CONN-SMD_4P-P1.25_SM04B-GHS-TB-LF-SN,13mm,-21.4mm,13mm,-21.4mm,11.124mm,-19.8mm,6,T,0,Yes,SM04B-GHS-TB(LF)(SN),,,LCSC,https://item.szlcsc.com/datasheet/SM04B-GHS-TB(LF)(SN)/207060.html
+LED1,KT-0805G,LED0805-R-RD,39.5mm,-10.5mm,39.5mm,-10.5mm,39.5mm,-9.45mm,2,T,90,Yes,KT-0805G,,,LCSC,https://item.szlcsc.com/datasheet/KT-0805G/2670.html
+R1,0805W8F1200T5E,R0805,-2.54mm,-7.5mm,-2.54mm,-7.5mm,-2.54mm,-6.5mm,2,T,270,Yes,120Ω,120Ω,厚膜电阻,LCSC,https://item.szlcsc.com/datasheet/0805W8F1200T5E/18125.html
+R2,0805W8F1200T5E,R0805,0mm,-7.5mm,0mm,-7.5mm,0mm,-6.5mm,2,T,270,Yes,120Ω,120Ω,厚膜电阻,LCSC,https://item.szlcsc.com/datasheet/0805W8F1200T5E/18125.html
+R3,0805W8F1200T5E,R0805,2.54mm,-7.5mm,2.54mm,-7.5mm,2.54mm,-6.5mm,2,T,270,Yes,120Ω,120Ω,厚膜电阻,LCSC,https://item.szlcsc.com/datasheet/0805W8F1200T5E/18125.html
+R4,0805W8F1002T5E_C17414,R0805,39.5mm,-6.5mm,39.5mm,-6.5mm,39.5mm,-5.5mm,2,T,270,Yes,10kΩ,10kΩ,厚膜电阻,LCSC,https://item.szlcsc.com/datasheet/0805W8F1002T5E/18102.html
+SW1,DSIC03LSGET,SW-SMD_DSIC03LSGET,0mm,-16.5mm,0mm,-16.5mm,-2.54mm,-21mm,6,T,0,Yes,DSIC03LSGET,,"平拨,凸起式",LCSC,https://item.szlcsc.com/datasheet/DSIC03LSGET/58488.html

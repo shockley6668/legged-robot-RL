@@ -4,17 +4,17 @@
   "part": "waist_base_6061",
   "mat": "al",
   "kg": null,
-  "cm3": 36.69586502363114,
+  "cm3": 36.82111488723457,
   "file": "waist_base_6061.stl",
   "bbox": [
    [
-    -49.68,
-    -45.67,
+    -50.18,
+    -46.17,
     89.9
    ],
    [
     46.17,
-    45.33,
+    45.83,
     105.5
    ]
   ],
@@ -172,7 +172,7 @@
   "part": "torso_top_plate_CF4",
   "mat": "cf",
   "kg": null,
-  "cm3": 27.51520738981781,
+  "cm3": 26.14720738981783,
   "file": "torso_top_plate_CF4.stl",
   "bbox": [
    [
@@ -214,7 +214,7 @@
   "part": "corner_rail_bottom_L",
   "mat": "al",
   "kg": null,
-  "cm3": 4.417158387296073,
+  "cm3": 4.338618570956331,
   "file": "corner_rail_bottom_L.stl",
   "bbox": [
    [
@@ -319,7 +319,7 @@
   "part": "corner_rail_bottom_R",
   "mat": "al",
   "kg": null,
-  "cm3": 4.417158387296073,
+  "cm3": 4.338618570956331,
   "file": "corner_rail_bottom_R.stl",
   "bbox": [
    [
@@ -424,7 +424,7 @@
   "part": "chest_cover_print",
   "mat": "print",
   "kg": null,
-  "cm3": 98.81037332742392,
+  "cm3": 93.2164563404474,
   "file": "chest_cover_print.stl",
   "bbox": [
    [
@@ -484,20 +484,20 @@
  },
  {
   "link": "torso_link",
-  "part": "RDK_S100_envelope_120x121x51",
+  "part": "RDK_S100_envelope_120x120",
   "mat": "camera",
   "kg": "0.500",
-  "cm3": 740.52,
-  "file": "RDK_S100_envelope_120x121x51.stl",
+  "cm3": 366.86177478338686,
+  "file": "RDK_S100_envelope_120x120.stl",
   "bbox": [
    [
-    27.32,
-    -60.17,
-    170.7
+    34.62,
+    -62.17,
+    171.7
    ],
    [
-    78.32,
-    59.83,
+    73.12,
+    59.33,
     291.7
    ]
   ],
@@ -505,11 +505,11 @@
  },
  {
   "link": "torso_link",
-  "part": "S100_Jetson_mount_print",
+  "part": "S100_mount_print",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 22.00350956677352,
-  "file": "S100_Jetson_mount_print.stl",
+  "cm3": 47.36399692607181,
+  "file": "S100_mount_print.stl",
   "bbox": [
    [
     24.62,
@@ -517,7 +517,7 @@
     170.0
    ],
    [
-    35.12,
+    42.62,
     69.33,
     296.0
    ]
@@ -655,7 +655,7 @@
   "part": "sztu_badge_inlay_5",
   "mat": "light",
   "kg": null,
-  "cm3": 0.0657200649149998,
+  "cm3": 0.06572006491499975,
   "file": "sztu_badge_inlay_5.stl",
   "bbox": [
    [
@@ -1411,7 +1411,7 @@
   "part": "pack_frame_PA12CF_print",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 136.7493068410441,
+  "cm3": 141.38438185193203,
   "file": "pack_frame_PA12CF_print.stl",
   "bbox": [
    [
@@ -1423,6 +1423,27 @@
     -31.68,
     69.63,
     300.3
+   ]
+  ],
+  "bodies": 1
+ },
+ {
+  "link": "torso_link",
+  "part": "arm_mcu_STM32H7_board_DM_MC02",
+  "mat": "pcb",
+  "kg": "0.035",
+  "cm3": 13.11058407346409,
+  "file": "arm_mcu_STM32H7_board_DM_MC02.stl",
+  "bbox": [
+   [
+    -37.48,
+    -22.17,
+    197.0
+   ],
+   [
+    -25.38,
+    33.83,
+    237.0
    ]
   ],
   "bodies": 1
@@ -1621,18 +1642,18 @@
   "part": "power_oring_board_40A",
   "mat": "pcb",
   "kg": "0.080",
-  "cm3": 40.59999999999996,
+  "cm3": 37.35199999999997,
   "file": "power_oring_board_40A.stl",
   "bbox": [
    [
-    -36.18,
-    -25.17,
-    198.0
+    -22.18,
+    -29.17,
+    183.0
    ],
    [
-    21.82,
-    24.83,
-    212.0
+    23.82,
+    28.83,
+    197.0
    ]
   ],
   "bodies": 1
@@ -1642,18 +1663,18 @@
   "part": "dcdc_15V10A_S100",
   "mat": "pcb",
   "kg": "0.090",
-  "cm3": 36.145999999999994,
+  "cm3": 35.81740000000001,
   "file": "dcdc_15V10A_S100.stl",
   "bbox": [
    [
-    -30.18,
-    35.83,
-    181.0
+    -0.18,
+    4.83,
+    202.0
    ],
    [
-    22.82,
-    66.83,
-    203.0
+    21.62,
+    57.83,
+    233.0
    ]
   ],
   "bodies": 1
@@ -1663,39 +1684,18 @@
   "part": "dcdc_5V5A_X5",
   "mat": "pcb",
   "kg": "0.040",
-  "cm3": 19.59999999999998,
+  "cm3": 19.600000000000005,
   "file": "dcdc_5V5A_X5.stl",
   "bbox": [
    [
-    -30.18,
-    -64.17,
-    181.0
+    7.62,
+    -56.17,
+    203.0
    ],
    [
-    19.82,
-    -36.17,
-    195.0
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "torso_link",
-  "part": "arm_mcu_STM32H7_board",
-  "mat": "pcb",
-  "kg": "0.060",
-  "cm3": 35.10000000000002,
-  "file": "arm_mcu_STM32H7_board.stl",
-  "bbox": [
-   [
-    -38.18,
-    -22.67,
-    181.0
-   ],
-   [
-    21.82,
-    22.33,
-    194.0
+    21.62,
+    -6.17,
+    231.0
    ]
   ],
   "bodies": 1
@@ -1705,18 +1705,18 @@
   "part": "electronics_tray_print",
   "mat": "print",
   "kg": null,
-  "cm3": 18.665,
+  "cm3": 15.970207972311252,
   "file": "electronics_tray_print.stl",
   "bbox": [
    [
     -38.18,
-    -68.17,
-    178.0
+    -69.77,
+    177.5
    ],
    [
     23.82,
-    67.83,
-    180.5
+    69.43,
+    180.0
    ]
   ],
   "bodies": 1
@@ -1768,17 +1768,17 @@
   "part": "neck_collar_print",
   "mat": "accent",
   "kg": null,
-  "cm3": 7.2119756053171535,
+  "cm3": 7.560093709227161,
   "file": "neck_collar_print.stl",
   "bbox": [
    [
-    -41.68,
-    -37.67,
+    -44.68,
+    -40.67,
     300.0
    ],
    [
-    33.32,
-    37.33,
+    36.32,
+    40.33,
     305.5
    ]
   ],
@@ -2020,7 +2020,7 @@
   "part": "gripper_plate_6061_L",
   "mat": "al",
   "kg": null,
-  "cm3": 10.701992337572564,
+  "cm3": 10.668628623591442,
   "file": "gripper_plate_6061_L.stl",
   "bbox": [
    [
@@ -2041,16 +2041,16 @@
   "part": "forearm_gauntlet_print_L",
   "mat": "print",
   "kg": null,
-  "cm3": 10.886161540063139,
+  "cm3": 11.502683232782315,
   "file": "forearm_gauntlet_print_L.stl",
   "bbox": [
    [
-    -31.98,
+    -34.38,
     82.53,
     60.3
    ],
    [
-    23.62,
+    26.02,
     134.53,
     103.0
    ]
@@ -2125,13 +2125,13 @@
   "part": "gripper_rack_m1_a_L",
   "mat": "pom",
   "kg": null,
-  "cm3": 2.5829922000000005,
+  "cm3": 2.6291304455270454,
   "file": "gripper_rack_m1_a_L.stl",
   "bbox": [
    [
     -34.18,
     127.38,
-    42.0
+    40.0
    ],
    [
     6.32,
@@ -2146,7 +2146,7 @@
   "part": "gripper_finger_a_L",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 7.4571000000000005,
+  "cm3": 7.431729520768005,
   "file": "gripper_finger_a_L.stl",
   "bbox": [
    [
@@ -2188,13 +2188,13 @@
   "part": "gripper_rack_m1_b_L",
   "mat": "pom",
   "kg": null,
-  "cm3": 2.5829922000000027,
+  "cm3": 2.629130445527047,
   "file": "gripper_rack_m1_b_L.stl",
   "bbox": [
    [
     -14.68,
     84.43,
-    42.0
+    40.0
    ],
    [
     25.82,
@@ -2209,7 +2209,7 @@
   "part": "gripper_finger_b_L",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 7.457099999999996,
+  "cm3": 7.431729520768002,
   "file": "gripper_finger_b_L.stl",
   "bbox": [
    [
@@ -2482,7 +2482,7 @@
   "part": "gripper_plate_6061_R",
   "mat": "al",
   "kg": null,
-  "cm3": 10.701992337572559,
+  "cm3": 10.668628623591434,
   "file": "gripper_plate_6061_R.stl",
   "bbox": [
    [
@@ -2503,16 +2503,16 @@
   "part": "forearm_gauntlet_print_R",
   "mat": "print",
   "kg": null,
-  "cm3": 10.886161540063068,
+  "cm3": 11.502683232782239,
   "file": "forearm_gauntlet_print_R.stl",
   "bbox": [
    [
-    -31.98,
+    -34.38,
     -134.87,
     60.3
    ],
    [
-    23.62,
+    26.02,
     -82.87,
     103.0
    ]
@@ -2587,13 +2587,13 @@
   "part": "gripper_rack_m1_a_R",
   "mat": "pom",
   "kg": null,
-  "cm3": 2.5829922000000014,
+  "cm3": 2.629130445527046,
   "file": "gripper_rack_m1_a_R.stl",
   "bbox": [
    [
     -34.18,
     -136.57,
-    42.0
+    40.0
    ],
    [
     6.32,
@@ -2608,7 +2608,7 @@
   "part": "gripper_finger_a_R",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 7.457099999999997,
+  "cm3": 7.431729520768002,
   "file": "gripper_finger_a_R.stl",
   "bbox": [
    [
@@ -2650,13 +2650,13 @@
   "part": "gripper_rack_m1_b_R",
   "mat": "pom",
   "kg": null,
-  "cm3": 2.582992200000003,
+  "cm3": 2.629130445527048,
   "file": "gripper_rack_m1_b_R.stl",
   "bbox": [
    [
     -14.68,
     -93.62,
-    42.0
+    40.0
    ],
    [
     25.82,
@@ -2671,7 +2671,7 @@
   "part": "gripper_finger_b_R",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 7.457099999999993,
+  "cm3": 7.431729520767998,
   "file": "gripper_finger_b_R.stl",
   "bbox": [
    [
@@ -2751,6 +2751,27 @@
   "bodies": 1
  },
  {
+  "link": "neck_yaw_link",
+  "part": "neck_boot_tpu",
+  "mat": "soft",
+  "kg": "0.011",
+  "cm3": 9.553298601336126,
+  "file": "neck_boot_tpu.stl",
+  "bbox": [
+   [
+    -56.18,
+    -52.17,
+    301.85
+   ],
+   [
+    47.82,
+    51.83,
+    326.0
+   ]
+  ],
+  "bodies": 1
+ },
+ {
   "link": "head_link",
   "part": "H1_head_bracket_6061",
   "mat": "al",
@@ -2776,18 +2797,18 @@
   "part": "head_frame_print",
   "mat": "print_dark",
   "kg": null,
-  "cm3": 39.17877748252362,
+  "cm3": 41.889182565345834,
   "file": "head_frame_print.stl",
   "bbox": [
    [
-    -31.68,
+    -36.68,
     -68.37,
-    338.0
+    335.5
    ],
    [
     41.82,
     68.03,
-    376.0
+    392.5
    ]
   ],
   "bodies": 1
@@ -2857,21 +2878,21 @@
  },
  {
   "link": "head_link",
-  "part": "RDK_X5_envelope_88x60x22",
+  "part": "RDK_X5_envelope_85x56",
   "mat": "pcb",
   "kg": "0.100",
-  "cm3": 113.52000000000004,
-  "file": "RDK_X5_envelope_88x60x22.stl",
+  "cm3": 60.93534407346411,
+  "file": "RDK_X5_envelope_85x56.stl",
   "bbox": [
    [
-    -53.68,
-    -44.17,
-    334.0
+    -54.48,
+    -42.67,
+    336.0
    ],
    [
-    -32.18,
-    43.83,
-    394.0
+    -33.68,
+    45.53,
+    392.0
    ]
   ],
   "bodies": 1
@@ -2881,7 +2902,7 @@
   "part": "helmet_front_print",
   "mat": "print",
   "kg": null,
-  "cm3": 42.51193631908373,
+  "cm3": 41.94882751177872,
   "file": "helmet_front_print.stl",
   "bbox": [
    [
@@ -2902,13 +2923,13 @@
   "part": "helmet_back_print",
   "mat": "print",
   "kg": null,
-  "cm3": 48.366191631034724,
+  "cm3": 47.85889412122302,
   "file": "helmet_back_print.stl",
   "bbox": [
    [
     -68.18,
     -70.17,
-    326.0
+    322.3
    ],
    [
     -2.38,
@@ -3112,18 +3133,18 @@
   "part": "neck_lock_ring",
   "mat": "al",
   "kg": null,
-  "cm3": 19.172837447085264,
+  "cm3": 10.348177566370884,
   "file": "neck_lock_ring.stl",
   "bbox": [
    [
     -57.18,
     -53.17,
-    321.0
+    322.0
    ],
    [
     48.82,
     52.83,
-    326.0
+    325.0
    ]
   ],
   "bodies": 1
@@ -3133,7 +3154,7 @@
   "part": "pelvis_front_cover_print",
   "mat": "print",
   "kg": null,
-  "cm3": 60.59772004783389,
+  "cm3": 57.9093544719841,
   "file": "pelvis_front_cover_print.stl",
   "bbox": [
    [
@@ -3154,18 +3175,60 @@
   "part": "leg_power_split_board",
   "mat": "pcb",
   "kg": "0.040",
-  "cm3": 24.000000000000004,
+  "cm3": 16.23360310227921,
   "file": "leg_power_split_board.stl",
   "bbox": [
    [
-    45.0,
-    -24.8,
-    -20.0
+    47.0,
+    -49.8,
+    -15.8
    ],
    [
-    57.0,
-    25.2,
-    20.0
+    59.1,
+    50.2,
+    40.7
+   ]
+  ],
+  "bodies": 1
+ },
+ {
+  "link": "base_link",
+  "part": "leg_board_bracket_PA12CF_print_L",
+  "mat": "print_dark",
+  "kg": null,
+  "cm3": 9.04437291597286,
+  "file": "leg_board_bracket_PA12CF_print_L.stl",
+  "bbox": [
+   [
+    41.0,
+    42.7,
+    -41.0
+   ],
+   [
+    76.6,
+    65.4,
+    58.0
+   ]
+  ],
+  "bodies": 1
+ },
+ {
+  "link": "base_link",
+  "part": "leg_board_bracket_PA12CF_print_R",
+  "mat": "print_dark",
+  "kg": null,
+  "cm3": 9.044372915972858,
+  "file": "leg_board_bracket_PA12CF_print_R.stl",
+  "bbox": [
+   [
+    41.0,
+    -65.0,
+    -41.0
+   ],
+   [
+    76.6,
+    -42.3,
+    58.0
    ]
   ],
   "bodies": 1
@@ -3175,7 +3238,7 @@
   "part": "pelvis_back_cover_print",
   "mat": "print",
   "kg": null,
-  "cm3": 56.024835387304975,
+  "cm3": 51.55935026867683,
   "file": "pelvis_back_cover_print.stl",
   "bbox": [
    [
@@ -3214,147 +3277,42 @@
  },
  {
   "link": "base_link",
+  "part": "leg_mcu_plate_PA12CF_print",
+  "mat": "print_dark",
+  "kg": null,
+  "cm3": 24.326106079640283,
+  "file": "leg_mcu_plate_PA12CF_print.stl",
+  "bbox": [
+   [
+    -72.6,
+    -64.8,
+    3.0
+   ],
+   [
+    -51.5,
+    65.2,
+    60.0
+   ]
+  ],
+  "bodies": 1
+ },
+ {
+  "link": "base_link",
   "part": "leg_mcu_DM_MC02",
   "mat": "pcb",
-  "kg": "0.030",
-  "cm3": 30.240000000000016,
+  "kg": "0.035",
+  "cm3": 13.110584073464091,
   "file": "leg_mcu_DM_MC02.stl",
   "bbox": [
    [
-    -71.5,
-    -19.8,
-    2.0
+    -71.6,
+    -23.8,
+    16.0
    ],
    [
-    -58.0,
-    20.2,
-    58.0
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_strut_print_L",
-  "mat": "print_dark",
-  "kg": null,
-  "cm3": 34.72303024181109,
-  "file": "landing_strut_print_L.stl",
-  "bbox": [
-   [
-    -43.0,
-    37.2,
-    -114.0
-   ],
-   [
-    51.0,
-    56.2,
-    -55.4
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_pad_tpu_L_B",
-  "mat": "tpu",
-  "kg": null,
-  "cm3": 4.296220582554508,
-  "file": "landing_pad_tpu_L_B.stl",
-  "bbox": [
-   [
-    -49.0,
-    31.2,
-    -120.3
-   ],
-   [
-    -19.0,
-    61.2,
-    -114.0
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_pad_tpu_L_F",
-  "mat": "tpu",
-  "kg": null,
-  "cm3": 4.296220582554509,
-  "file": "landing_pad_tpu_L_F.stl",
-  "bbox": [
-   [
-    27.0,
-    31.2,
-    -120.3
-   ],
-   [
-    57.0,
-    61.2,
-    -114.0
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_strut_print_R",
-  "mat": "print_dark",
-  "kg": null,
-  "cm3": 34.723030241811095,
-  "file": "landing_strut_print_R.stl",
-  "bbox": [
-   [
-    -43.0,
-    -55.8,
-    -114.0
-   ],
-   [
-    51.0,
-    -36.8,
-    -55.4
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_pad_tpu_R_B",
-  "mat": "tpu",
-  "kg": null,
-  "cm3": 4.296220582554508,
-  "file": "landing_pad_tpu_R_B.stl",
-  "bbox": [
-   [
-    -49.0,
-    -60.8,
-    -120.3
-   ],
-   [
-    -19.0,
-    -30.8,
-    -114.0
-   ]
-  ],
-  "bodies": 1
- },
- {
-  "link": "base_link",
-  "part": "landing_pad_tpu_R_F",
-  "mat": "tpu",
-  "kg": null,
-  "cm3": 4.296220582554509,
-  "file": "landing_pad_tpu_R_F.stl",
-  "bbox": [
-   [
-    27.0,
-    -60.8,
-    -120.3
-   ],
-   [
-    57.0,
-    -30.8,
-    -114.0
+    -59.5,
+    32.2,
+    56.0
    ]
   ],
   "bodies": 1
@@ -3490,7 +3448,7 @@
   "part": "boot_print_L",
   "mat": "boot",
   "kg": null,
-  "cm3": 120.13063572581638,
+  "cm3": 119.87513745743412,
   "file": "boot_print_L.stl",
   "bbox": [
    [
@@ -3532,7 +3490,7 @@
   "part": "ankle_cap_print_L",
   "mat": "print",
   "kg": null,
-  "cm3": 8.996612974041343,
+  "cm3": 8.922956606769025,
   "file": "ankle_cap_print_L.stl",
   "bbox": [
    [
@@ -3742,7 +3700,7 @@
   "part": "boot_print_R",
   "mat": "boot",
   "kg": null,
-  "cm3": 120.13026382771777,
+  "cm3": 119.8747655593351,
   "file": "boot_print_R.stl",
   "bbox": [
    [
@@ -3784,7 +3742,7 @@
   "part": "ankle_cap_print_R",
   "mat": "print",
   "kg": null,
-  "cm3": 8.99657779689481,
+  "cm3": 8.922990956684146,
   "file": "ankle_cap_print_R.stl",
   "bbox": [
    [
