@@ -7,6 +7,8 @@ name = "sztu-fsr213-rl"
 version = "0.2.0"
 description = "Modular LeRobot-style RL training framework for the headless 10-DoF SZTU_FSR213Humanoid biped (Isaac Lab 3.0 + rsl_rl / SuperMimic / NablaPO)."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24"]
 

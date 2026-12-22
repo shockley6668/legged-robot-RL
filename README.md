@@ -5,6 +5,8 @@
 **Headless 10-DoF Bipedal Robot Reinforcement Learning Framework**
 Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick any algorithm from one unified `main.py`.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 <img src="assets/robot/workflow_overview.jpeg" width="88%" alt="Workflow: Simulation Training, Cross-Engine Validation, Real-World Deployment"/>
 
 </div>
@@ -144,3 +146,9 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 - **Joint Order (`10`)**: `J_L0, J_L1, J_L2, J_L3, J_L4_ankle, J_R0, J_R1, J_R2, J_R3, J_R4_ankle`.
 - **Targets**: `default_joint_pos + action_scale * action` (`action_scale=0.25` for walking, `0.40` for crouch-to-stand).
 - **Note**: `sztu_fsr213_rl/robots/sztu_fsr213.py` currently uses the latest `v6_sim2real` config (`gait_cycle_time_s=0.82`, `0–20 ms` latency DR, mass/CoM/kp/kd/armature/friction DR, encoder/IMU bias, `12 Nm` ankle protection). Deploy `v5_graceful_openduck.onnx` with **`gait_cycle_time_s=0.62`**.
+
+---
+
+## License
+
+This repository is released under the [MIT License](LICENSE).
