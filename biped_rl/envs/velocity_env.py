@@ -495,15 +495,22 @@ class SZTU_FSR213HumanoidEnv(DirectRLEnv):
             n, self.cfg.action_space, device=self.device
         ).uniform_(*self.cfg.motor_strength_range)
         if self.cfg.enable_sim2real_dr:
-            self.action_delay_steps[env_ids] = torch.randint(
-                0, self.cfg.action_delay_max_steps + 1, (n,), device=self.device
-            )
-            self.joint_pos_bias[env_ids] = torch.empty(
-                n, self.cfg.action_space, device=self.device
-            ).uniform_(-self.cfg.joint_pos_bias_range, self.cfg.joint_pos_bias_range)
-            self.gravity_bias[env_ids, :2] = torch.empty(
-                n, 2, device=self.device
-            ).uniform_(-self.cfg.gravity_bias_range, self.cfg.gravity_bias_range)
+            delay_p = getattr(self.cfg, "action_delay_prob", 0.5)
+            self.action_delay_steps[env_ids] = (
+                torch.rand(n, device=self.device) < delay_p
+            ).long() * self.cfg.action_delay_max_steps
+            if self.cfg.joint_pos_bias_range > 0.0:
+                self.joint_pos_bias[env_ids] = torch.empty(
+                    n, self.cfg.action_space, device=self.device
+                ).uniform_(-self.cfg.joint_pos_bias_range, self.cfg.joint_pos_bias_range)
+            else:
+                self.joint_pos_bias[env_ids] = 0.0
+            if self.cfg.gravity_bias_range > 0.0:
+                self.gravity_bias[env_ids, :2] = torch.empty(
+                    n, 2, device=self.device
+                ).uniform_(-self.cfg.gravity_bias_range, self.cfg.gravity_bias_range)
+            else:
+                self.gravity_bias[env_ids, :2] = 0.0
             self.gravity_bias[env_ids, 2] = 0.0
         else:
             self.action_delay_steps[env_ids] = 0

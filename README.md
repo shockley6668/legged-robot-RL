@@ -15,14 +15,14 @@ Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick
 
 ## Demos (1.0× Real-Time)
 
-| Real Robot (RDK X5 + STM32H7) | Locomotion (`v5_graceful_openduck`) | Hardware-Safe Crouch-to-Stand (`crouch_stand_v1`) |
+| Real Robot (RDK X5 + STM32H7) | Locomotion (`walk_v7` · MuJoCo 1.0×) | Hardware-Safe Crouch-to-Stand (`crouch_stand_v1`) |
 | :---: | :---: | :---: |
-| <img src="assets/demos/real_robot_walk.gif" height="270" alt="Real robot walking in lab"/> | <img src="assets/demos/v5_walk_1x.gif" height="270" alt="v5 Open Duck IK locomotion"/> | <img src="assets/demos/crouch_stand_1x.gif" height="270" alt="Hardware-safe two-foot crouch to stand"/> |
-| Physical deployment with game controller | `0/144` falls, `0.62 s` cycle, dead-still at `cmd=0` | `0/64` falls, hip/knee `5.6–8.1 Nm`, zero assist |
+| <img src="assets/demos/real_robot_walk.gif" height="270" alt="Real robot walking in lab"/> | <img src="assets/demos/v7_walk_1x.gif" height="270" alt="v7 mild Sim2Real locomotion in MuJoCo"/> | <img src="assets/demos/crouch_stand_1x.gif" height="270" alt="Hardware-safe two-foot crouch to stand"/> |
+| Physical deployment with game controller | **`0/624` falls** (lag + bias + `±1.2 cm` bumps), `0.66 s` cycle | `0/64` falls, hip/knee `5.6–8.1 Nm`, zero assist |
 
 <div align="center">
-  <img src="assets/demos/v5_waveforms.png" width="90%" alt="v5_graceful_openduck multi-command waveforms"/>
-  <br><sub><b>v5_graceful_openduck</b>: stand (0–4s) → forward 0.45 m/s (4–8s) → strafe 0.25 m/s (8–12s) → yaw 0.5 rad/s (12–16s) → stop (16–20s). Flat zero-jitter standing and soft touchdowns near 95 N.</sub>
+  <img src="assets/demos/v7_waveforms.png" width="90%" alt="v7_mild_sim2real MuJoCo zero-shot waveforms"/>
+  <br><sub><b>walk_v7</b> (MuJoCo zero-shot, 1.0× real-time): stand (0–2.5s) → fwd 0.4 (2.5–7.5s) → fwd 0.7 (7.5–10.5s) → yaw 0.5 (10.5–13s) → strafe 0.25 (13–15.5s) → back -0.3 (15.5–18s) → stop (18–20s). Flat zero-jitter standing (44 N/foot, ±1 Nm ankle) and clean alternating steps (100–110 N, ±6 Nm ankle).</sub>
 </div>
 
 ---
@@ -131,22 +131,27 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 
 | File | Policy | Obs → Act | Gait Cycle | Benchmark Summary |
 | --- | --- | :---: | :---: | --- |
-| `walk_v5_openduck.{pt,onnx}` | Walking | `41 → 10` | **`0.62 s`** | `0/144` falls, `WALK_FWD_0.4` `fz_pk=138.6 N` / `tau_pk=8.6 Nm`, `WALK_BACK_-0.3` `fz_pk=84.9 N` |
-| `walk_v3_baseline.onnx` | Walking baseline | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
+| **`walk_v7.{pt,onnx}`** *(recommended)* | Walking (mild Sim2Real DR) | `41 → 10` | **`0.66 s`** | **`0/624` falls** (lag + bias + `±1.2 cm` bumps), `FWD 0.4` `40.6 W` / `6.1 Nm`, dead-still `cmd=0` |
+| `walk_v5_openduck.{pt,onnx}` | Walking (clean baseline) | `41 → 10` | `0.62 s` | `0/144` clean, `20/624` across lag/bias/bump stress suite |
+| `walk_v3_baseline.onnx` | Walking (no IK) | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
 | `crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
 
-### Benchmarks (`v3` vs `v4` vs `v5`, deterministic ONNX eval, 16 envs/scenario)
+### Benchmarks (`v5` vs `v7`, `armature=0.004`, `joint_friction=0.015`, 624 envs total)
 
-| Scenario | `v3` (`0.75 s`) | `v4` (`0.75 s`) | **`v5` (`0.62 s`)** |
-| --- | :---: | :---: | :---: |
-| `STAND_ZERO` | `0/0/0` · `44.7 N` | `0/0/0` · `45.3 N` | **`0/0/0` · `46.0 N`** |
-| `WALK_FWD_0.4` | `vx=+0.393` · `223.6 N` · `11.1 Nm` | `vx=+0.467` · `167.0 N` · `12.0 Nm` | **`vx=+0.421` · `138.6 N` · `8.6 Nm`** |
-| `WALK_FWD_0.7` | `vx=+0.644` · `200.4 N` | `vx=+0.637` · `129.7 N` | **`vx=+0.660` · `142.2 N`** |
-| `WALK_BACK_-0.3` | `vx=-0.239` · `162.0 N` | `vx=-0.299` · `190.6 N` | **`vx=-0.290` · `84.9 N`** |
-| `SIDE_LEFT_0.25` | `vy=+0.206` · `210.3 N` | `vy=+0.099` · `226.8 N` | **`vy=+0.155` · `166.7 N`** |
-| `TURN_YAW_0.5` | `wz=+0.432` · `183.0 N` | `wz=+0.492` · `209.4 N` | **`wz=+0.467` · `119.2 N` · `6.5 Nm`** |
-| `PUSH_WALK_0.5xy` | `235.9 N` (`2/16` falls) | `226.1 N` (`0/16`) | **`218.6 N` (`0/16`)** |
-| **Total Falls** | `2/144` | `0/144` | **`0/144`** |
+| Stress Suite | `v5` (`0.62 s`) | **`v7` (`0.66 s`)** |
+| --- | :---: | :---: |
+| Plane `lag0_clean` (`144` envs) | `0/144` · `FWD 0.4` `74.4 W` · `PUSH_STAND 158.9 N` | **`0/144` · `40.6 W` (`-45%`) · `96.5 N`** |
+| Plane `lag20_clean` (`144` envs) | `0/144` · `BACK 503.2 N` | **`0/144` · `BACK 115.6 N`** |
+| Plane `lag20_bias` (`±0.025 rad`, `±0.03` IMU) | `4/144` · `PUSH_STAND 504.6 N` (`1/16`) | **`0/144` · `141.0 N` (`0/16`) · `STAND 0/0/0`** |
+| Rough `±1.2 cm` Bumps `lag0` (`96` envs) | `16/96` (`PUSH_WALK` fell `16/16`) | **`0/96` (`277 N`, `60.2 W`)** |
+| Rough `±1.2 cm` Bumps `lag20` (`96` envs) | `0/96` (`176 rpm`, `120.1 W`, chatter `11.56/s`) | **`0/96` (`91 rpm`, `60.1 W`, crisp `6.28/s`)** |
+| **Total Falls** | `20 / 624` | **`0 / 624`** |
+
+### MuJoCo Zero-Shot Cross-Engine (`walk_v7`, `cycle=0.66 s`, `armature=0.005`, `fell=False`)
+
+| `STAND` | `FWD 0.4` | `FWD 0.7` | `YAW 0.5` | `SIDE LEFT 0.25` | `BACK -0.3` | `STOP` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `+0.001 / -0.001 / +0.001` | `vx=+0.446`, `174 N` | `vx=+0.648` | `wz=+0.548` | `vx=+0.011, vy=+0.200` | `vx=-0.322` | `0 / +0.002 / -0.003` |
 
 ---
 
@@ -156,7 +161,7 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 - **Crouch-to-Stand Actor (`36`)**: same without `cmd (3)` and `gait_clock (2)`.
 - **Joint Order (`10`)**: `J_L0, J_L1, J_L2, J_L3, J_L4_ankle, J_R0, J_R1, J_R2, J_R3, J_R4_ankle`.
 - **Targets**: `default_joint_pos + action_scale * action` (`action_scale=0.25` for walking, `0.40` for crouch-to-stand).
-- **Note**: `biped_rl/robots/biped.py` currently uses the latest `v6_sim2real` config (`gait_cycle_time_s=0.82`, `0–20 ms` latency DR, mass/CoM/kp/kd/armature/friction DR, encoder/IMU bias, `12 Nm` ankle protection). Deploy `v5_graceful_openduck.onnx` with **`gait_cycle_time_s=0.62`**.
+- **Gait Cycle**: `biped_rl/robots/biped.py` matches **`walk_v7`** verbatim (`gait_cycle_time_s=0.66`, `gait_stance_overlap=0.26`, mild DR + `35%` `20 ms` action lag, zero static bias). Deploy `walk_v5_openduck.onnx` with `gait_cycle_time_s=0.62`.
 
 ---
 

@@ -93,8 +93,8 @@ def compute_reference_joints(
     speed_frac = torch.clamp(cmd_norm / 0.35, 0.0, 1.0) * is_moving
 
     half_T = 0.5 * cycle_time_s
-    # Exact 1.0x velocity-matched foot stroke: 2 * x_amp / half_T == cmd_vx (v4 used 0.60 -> 1.2x overspeed!)
-    x_amp = torch.clamp(cmd[:, 0] * half_T * 0.50, min=-0.075, max=0.075)
+    # Exact 1.0x velocity-matched foot stroke: unclamped up to 0.105m so 0.4-0.7 m/s never clips!
+    x_amp = torch.clamp(cmd[:, 0] * half_T * 0.50, min=-0.105, max=0.105)
     # Lateral hip-roll full stroke angle: roll_amp * L_eff(0.264m) ~= 0.90 * cmd_vy * half_T (fixes v4 slow strafing!)
     roll_amp = torch.clamp(cmd[:, 1] * half_T * 3.40, min=-0.36, max=0.36)
     yaw_amp = torch.clamp(cmd[:, 2] * half_T * 0.55, min=-0.22, max=0.22)

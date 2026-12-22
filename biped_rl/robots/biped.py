@@ -149,8 +149,8 @@ class EventCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot"),
-            "static_friction_range": (0.55, 1.30),
-            "dynamic_friction_range": (0.45, 1.15),
+            "static_friction_range": (0.70, 1.20),
+            "dynamic_friction_range": (0.60, 1.10),
             "restitution_range": (0.0, 0.0),
             "num_buckets": 64,
             "make_consistent": True,
@@ -162,7 +162,7 @@ class EventCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="base_link"),
-            "mass_distribution_params": (-0.5, 0.8),
+            "mass_distribution_params": (-0.3, 0.5),
             "operation": "add",
             "recompute_inertia": True,
         },
@@ -173,7 +173,7 @@ class EventCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="base_link"),
-            "com_range": {"x": (-0.02, 0.02), "y": (-0.015, 0.015), "z": (-0.02, 0.02)},
+            "com_range": {"x": (-0.01, 0.01), "y": (-0.008, 0.008), "z": (-0.01, 0.01)},
         },
     )
 
@@ -182,8 +182,8 @@ class EventCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
-            "stiffness_distribution_params": (0.88, 1.12),
-            "damping_distribution_params": (0.85, 1.20),
+            "stiffness_distribution_params": (0.92, 1.08),
+            "damping_distribution_params": (0.90, 1.12),
             "operation": "scale",
         },
     )
@@ -193,8 +193,8 @@ class EventCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
-            "friction_distribution_params": (0.0, 0.06),
-            "armature_distribution_params": (0.002, 0.012),
+            "friction_distribution_params": (0.0, 0.03),
+            "armature_distribution_params": (0.002, 0.006),
             "operation": "abs",
         },
     )
@@ -254,24 +254,25 @@ class SZTU_FSR213HumanoidEnvCfg(DirectRLEnvCfg):
     noise_dof_vel = 1.5
     enable_push = True
     push_interval_s = 4.0
-    max_push_vel_xy = 0.55
+    max_push_vel_xy = 0.60
     max_push_ang_vel = 0.35
-    motor_strength_range = (0.85, 1.15)
+    motor_strength_range = (0.90, 1.10)
     action_noise_std = 0.01
 
-    # v6_sim2real: action latency (0 or 1 policy step = 0-20 ms), encoder zero-bias & IMU tilt bias (actor obs only)
+    # v7_mild_sim2real: mild 35% 1-step (20 ms) latency DR, zero static encoder/IMU bias (prevents stand drift!)
     enable_sim2real_dr = True
-    action_delay_max_steps = 1   # 0 or 1 policy tick (0 / 20 ms CAN/control delay)
-    joint_pos_bias_range = 0.025 # rad (~1.4 deg encoder zero offset)
-    gravity_bias_range = 0.03    # (~1.7 deg IMU mounting tilt)
+    action_delay_max_steps = 1   # 0 or 1 policy tick (0 / 20 ms control/CAN delay)
+    action_delay_prob = 0.35     # 35% envs with 20 ms lag, 65% clean 0 ms
+    joint_pos_bias_range = 0.0
+    gravity_bias_range = 0.0
 
-    # v6_sim2real: unhurried 0.82s cadence (2.44 steps/s), 0.32 overlap, 3.8cm bump-safe lift, ankle protection
+    # v7_mild_sim2real: v5-proven 0.26 overlap + slightly calmer 0.66s cadence (3.03 steps/s)
     tracking_sigma = 0.25
     base_height_target = 0.29
     max_contact_force = 95.0
     min_base_height = 0.16
     touch_thr = 10.0  # N
-    target_air_time = 0.28  # s (matches 0.82s cycle, 0.32 overlap)
+    target_air_time = 0.22  # s (matches 0.66s cycle, 0.26 overlap)
     soft_dof_pos_limit = 0.9
 
     rew_alive = 0.15
@@ -282,19 +283,19 @@ class SZTU_FSR213HumanoidEnvCfg(DirectRLEnvCfg):
     rew_ang_vel_xy = -0.10       # cuts roll/pitch wobble
     rew_lin_vel_z = -3.0         # quieter vertical bounce
     rew_hip_pos = -0.4           # allows clean lateral hip roll
-    rew_action_rate = -0.045         # calmer than v5 (-0.040), safe from v2 freeze (-0.08)
-    rew_action_smoothness = -0.015   # smoother 2nd-order damping
-    rew_dof_vel = -2.2e-4            # calmer joints
+    rew_action_rate = -0.040         # v5-proven crisp smoothness
+    rew_action_smoothness = -0.012   # v5-proven 2nd-order damping
+    rew_dof_vel = -1.8e-4            # v5-proven calm joints
     rew_dof_acc = -4e-7
     rew_torques = -4.5e-5            # softer overall torques
-    rew_ankle_torque = -1.2e-4       # extra protection margin for 12 Nm ankle joints (indices 4, 9)
+    rew_ankle_torque = -6.0e-5       # gentle margin for 12 Nm ankles (without starving ankle balance)
     rew_dof_pos_limit = -2.0
     rew_feet_contact_force = -0.025  # softer touchdown cushion
     rew_termination = -2.0           # applied once per termination
 
-    # Gait Phase / Clock rewards: calm 1.22 Hz cadence (2.44 steps/s) with smooth 0.32 double-support overlap
-    gait_cycle_time_s = 0.82
-    gait_stance_overlap = 0.32
+    # Gait Phase / Clock rewards: crisp 1.52 Hz cadence (3.03 steps/s) with v5-proven 0.26 double-support overlap
+    gait_cycle_time_s = 0.66
+    gait_stance_overlap = 0.26
     rew_gait_contact = 1.5
     rew_stand_still = -1.0       # locks default pose at cmd==0
     rew_stand_vel = -0.8         # kills standing xy & yaw jitter
@@ -306,4 +307,4 @@ class SZTU_FSR213HumanoidEnvCfg(DirectRLEnvCfg):
     use_imitation = True
     rew_imitation_q = 2.2
     imitation_sigma_q = 0.25
-    imitation_foot_lift_m = 0.038
+    imitation_foot_lift_m = 0.034
