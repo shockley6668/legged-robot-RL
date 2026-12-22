@@ -11,7 +11,7 @@ from isaaclab.sensors import ContactSensor
 from isaaclab.utils.math import quat_apply_inverse
 
 from .reference_gait import compute_reference_joints
-from ..robots.sztu_fsr213 import JOINT_NAMES, SZTU_FSR213HumanoidEnvCfg
+from ..robots.biped import JOINT_NAMES, SZTU_FSR213HumanoidEnvCfg
 
 
 def _t(x) -> torch.Tensor:

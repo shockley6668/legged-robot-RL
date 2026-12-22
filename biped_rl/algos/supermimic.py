@@ -16,7 +16,7 @@ from ..registry import register_algo
     obs_dim=41,
     act_dim=10,
     default_iters=500,
-    default_experiment="sztu_fsr213_supermimic",
+    default_experiment="biped_supermimic",
 )
 def run_supermimic(args, extra_argv: list[str]) -> None:
     script = os.path.join(os.path.dirname(__file__), "_supermimic_runner.py")

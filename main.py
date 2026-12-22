@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Unified LeRobot-style entry point for SZTU_FSR213Humanoid RL training.
+"""Unified LeRobot-style entry point for 10-DoF biped RL training.
 
 Examples:
     python main.py --list-algos
     python main.py --algo openduck_ik --num_envs 4096 --max_iterations 3500 --run_name v6_sim2real
     python main.py --algo rsl_rl_ppo  --num_envs 4096 --max_iterations 3000 --run_name v3_baseline
     python main.py --algo crouch_stand --num_envs 4096 --max_iterations 800 --run_name crouch_v1
-    python main.py --algo openduck_ik --resume checkpoints/SZTU_FSR213Humanoid_v5_graceful_openduck.pt --max_iterations 500
+    python main.py --algo openduck_ik --resume checkpoints/walk_v5_openduck.pt --max_iterations 500
     python main.py --algo supermimic  --num_envs 1024 --max_iterations 500
     python main.py --algo nablapo     --help
 """
@@ -16,12 +16,12 @@ from __future__ import annotations
 import argparse
 import sys
 
-from sztu_fsr213_rl.registry import get_algo, list_algos
+from biped_rl.registry import get_algo, list_algos
 
 
 def _build_base_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="SZTU_FSR213Humanoid unified RL trainer (select algorithm via --algo)",
+        description="10-DoF biped unified RL trainer (select algorithm via --algo)",
         add_help=True,
     )
     parser.add_argument(
@@ -44,7 +44,7 @@ def _build_base_parser() -> argparse.ArgumentParser:
 
 def _print_algos() -> None:
     specs = list_algos()
-    print("Registered algorithms for SZTU_FSR213Humanoid:\n")
+    print("Registered algorithms for 10-DoF biped:\n")
     print(f"  {'ALGO':16s} {'BACKEND':22s} {'OBS->ACT':10s} {'ITERS':6s}  DESCRIPTION")
     print("  " + "-" * 96)
     for spec in specs.values():

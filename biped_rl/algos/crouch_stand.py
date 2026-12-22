@@ -17,7 +17,7 @@ from ..registry import register_algo
     obs_dim=36,
     act_dim=10,
     default_iters=800,
-    default_experiment="sztu_fsr213_crouch_stand",
+    default_experiment="biped_crouch_stand",
 )
 def run_crouch_stand(args, extra_argv: list[str]) -> None:
     from isaaclab.app import AppLauncher
@@ -114,7 +114,7 @@ def run_crouch_stand(args, extra_argv: list[str]) -> None:
     )
 
     if not args.no_export_onnx:
-        export_rsl_rl_onnx(runner, os.path.join(log_dir, "exported"), "SZTU_FSR213Humanoid_crouch_stand.onnx")
+        export_rsl_rl_onnx(runner, os.path.join(log_dir, "exported"), "crouch_stand.onnx")
 
     env.close()
     simulation_app.close()

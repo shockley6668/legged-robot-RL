@@ -1,6 +1,6 @@
 <div align="center">
 
-# SZTU_FSR213Humanoid — Bipedal RL (`legged-robot-RL`)
+# legged-robot-RL — 10-DoF Bipedal Robot RL
 
 **Headless 10-DoF Bipedal Robot Reinforcement Learning Framework**
 Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick any algorithm from one unified `main.py`.
@@ -54,7 +54,7 @@ legged-robot-RL/
 ├── resources/
 │   └── SZTU_FSR213Humanoid/     # Headless URDF + STL meshes
 ├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models
-└── sztu_fsr213_rl/
+└── biped_rl/
     ├── registry.py              # @register_algo registry (lazy Isaac Lab imports)
     ├── robots/
     │   └── sztu_fsr213.py       # ArticulationCfg, SceneCfg, EventCfg (Sim2Real DR), EnvCfg
@@ -99,7 +99,7 @@ python main.py --algo openduck_ik --num_envs 4096 --max_iterations 3500 --run_na
 
 # Resume locomotion from a full .pt checkpoint (actor, critic, optimizer, iter)
 python main.py --algo openduck_ik --num_envs 4096 --max_iterations 1000 \
-  --resume checkpoints/SZTU_FSR213Humanoid_v5_graceful_openduck.pt \
+  --resume checkpoints/walk_v5_openduck.pt \
   --run_name resume_walk
 
 # Train or resume hardware-safe two-foot crouch-to-stand
@@ -110,7 +110,7 @@ python main.py --algo rsl_rl_ppo --num_envs 4096 --max_iterations 3000 --run_nam
 ```
 
 ### 3. Adding a New Algorithm (LeRobot-Style)
-Create `sztu_fsr213_rl/algos/my_algo.py`, decorate `run_my_algo(args, extra_argv)` with `@register_algo(...)`, and import it inside `sztu_fsr213_rl/registry.py`. It automatically shows up in `python main.py --list-algos` and `--algo my_algo`.
+Create `biped_rl/algos/my_algo.py`, decorate `run_my_algo(args, extra_argv)` with `@register_algo(...)`, and import it inside `biped_rl/registry.py`. It automatically shows up in `python main.py --list-algos` and `--algo my_algo`.
 
 ---
 
@@ -120,9 +120,9 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 
 | File | Policy | Obs → Act | Gait Cycle | Benchmark Summary |
 | --- | --- | :---: | :---: | --- |
-| `SZTU_FSR213Humanoid_v5_graceful_openduck.{pt,onnx}` | Walking | `41 → 10` | **`0.62 s`** | `0/144` falls, `WALK_FWD_0.4` `fz_pk=138.6 N` / `tau_pk=8.6 Nm`, `WALK_BACK_-0.3` `fz_pk=84.9 N` |
-| `SZTU_FSR213Humanoid_v3_balanced.onnx` | Walking baseline | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
-| `SZTU_FSR213Humanoid_crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
+| `walk_v5_openduck.{pt,onnx}` | Walking | `41 → 10` | **`0.62 s`** | `0/144` falls, `WALK_FWD_0.4` `fz_pk=138.6 N` / `tau_pk=8.6 Nm`, `WALK_BACK_-0.3` `fz_pk=84.9 N` |
+| `walk_v3_baseline.onnx` | Walking baseline | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
+| `crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
 
 ### Benchmarks (`v3` vs `v4` vs `v5`, deterministic ONNX eval, 16 envs/scenario)
 
@@ -145,7 +145,7 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 - **Crouch-to-Stand Actor (`36`)**: same without `cmd (3)` and `gait_clock (2)`.
 - **Joint Order (`10`)**: `J_L0, J_L1, J_L2, J_L3, J_L4_ankle, J_R0, J_R1, J_R2, J_R3, J_R4_ankle`.
 - **Targets**: `default_joint_pos + action_scale * action` (`action_scale=0.25` for walking, `0.40` for crouch-to-stand).
-- **Note**: `sztu_fsr213_rl/robots/sztu_fsr213.py` currently uses the latest `v6_sim2real` config (`gait_cycle_time_s=0.82`, `0–20 ms` latency DR, mass/CoM/kp/kd/armature/friction DR, encoder/IMU bias, `12 Nm` ankle protection). Deploy `v5_graceful_openduck.onnx` with **`gait_cycle_time_s=0.62`**.
+- **Note**: `biped_rl/robots/biped.py` currently uses the latest `v6_sim2real` config (`gait_cycle_time_s=0.82`, `0–20 ms` latency DR, mass/CoM/kp/kd/armature/friction DR, encoder/IMU bias, `12 Nm` ankle protection). Deploy `v5_graceful_openduck.onnx` with **`gait_cycle_time_s=0.62`**.
 
 ---
 

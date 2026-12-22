@@ -8,7 +8,7 @@ from isaaclab.envs import DirectRLEnv
 from isaaclab.utils import configclass
 from isaaclab.utils.math import quat_apply_inverse
 
-from ..robots.sztu_fsr213 import JOINT_NAMES, SZTU_FSR213HumanoidEnvCfg
+from ..robots.biped import JOINT_NAMES, SZTU_FSR213HumanoidEnvCfg
 from .velocity_env import _t
 
 

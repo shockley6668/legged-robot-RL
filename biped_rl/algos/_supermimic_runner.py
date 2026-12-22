@@ -16,7 +16,7 @@ parser.add_argument("--wm_updates", type=int, default=16)
 parser.add_argument("--policy_updates", type=int, default=8)
 parser.add_argument("--batch_size", type=int, default=1024)
 parser.add_argument("--imag_horizon", type=int, default=12)
-parser.add_argument("--save_dir", type=str, default="logs/sztu_fsr213_supermimic")
+parser.add_argument("--save_dir", type=str, default="logs/biped_supermimic")
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 
@@ -27,9 +27,9 @@ import torch
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sztu_fsr213_rl.robots.sztu_fsr213 import SZTU_FSR213HumanoidEnvCfg
-from sztu_fsr213_rl.envs.velocity_env import SZTU_FSR213HumanoidEnv
-from sztu_fsr213_rl.algos.supermimic_wm import SuperMimicTrainer
+from biped_rl.robots.biped import SZTU_FSR213HumanoidEnvCfg
+from biped_rl.envs.velocity_env import SZTU_FSR213HumanoidEnv
+from biped_rl.algos.supermimic_wm import SuperMimicTrainer
 
 
 def main():

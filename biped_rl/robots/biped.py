@@ -20,9 +20,9 @@ _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 URDF_PATH = os.path.join(
     _REPO_ROOT,
     "resources",
-    "SZTU_FSR213Humanoid",
+    "biped",
     "urdf",
-    "SZTU_FSR213Humanoid.urdf",
+    "biped.urdf",
 )
 
 JOINT_NAMES = [

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sztu-fsr213-rl"
+name = "biped-rl"
 version = "0.2.0"
 description = "Modular LeRobot-style RL training framework for the headless 10-DoF SZTU_FSR213Humanoid biped (Isaac Lab 3.0 + rsl_rl / SuperMimic / NablaPO)."
 readme = "README.md"
@@ -17,4 +17,4 @@ isaaclab = ["isaaclab[isaacsim,rsl-rl]==3.0.0"]
 eval = ["onnxruntime", "mujoco", "matplotlib", "imageio"]
 
 [tool.setuptools.packages.find]
-include = ["sztu_fsr213_rl*"]
+include = ["biped_rl*"]

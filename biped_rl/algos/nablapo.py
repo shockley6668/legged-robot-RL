@@ -16,7 +16,7 @@ from ..registry import register_algo
     obs_dim=41,
     act_dim=10,
     default_iters=2000,
-    default_experiment="sztu_fsr213_nablapo",
+    default_experiment="biped_nablapo",
 )
 def run_nablapo(args, extra_argv: list[str]) -> None:
     exe = shutil.which("nablapo-train")

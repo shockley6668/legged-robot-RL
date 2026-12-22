@@ -29,7 +29,7 @@ def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label:
     )
 
     from ..envs.velocity_env import SZTU_FSR213HumanoidEnv
-    from ..robots.sztu_fsr213 import SZTU_FSR213HumanoidEnvCfg
+    from ..robots.biped import SZTU_FSR213HumanoidEnvCfg
     from ..utils.export_onnx import export_rsl_rl_onnx
 
     @configclass
@@ -107,7 +107,7 @@ def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label:
     )
 
     if not args.no_export_onnx:
-        export_rsl_rl_onnx(runner, os.path.join(log_dir, "exported"), "SZTU_FSR213Humanoid.onnx")
+        export_rsl_rl_onnx(runner, os.path.join(log_dir, "exported"), "walk_policy.onnx")
 
     env.close()
     simulation_app.close()
@@ -120,7 +120,7 @@ def _run_loco_rsl_rl(args, extra_argv: list[str], *, use_imitation: bool, label:
     obs_dim=41,
     act_dim=10,
     default_iters=3000,
-    default_experiment="sztu_fsr213_humanoid",
+    default_experiment="biped_walk",
 )
 def run_rsl_rl_ppo(args, extra_argv: list[str]) -> None:
     _run_loco_rsl_rl(args, extra_argv, use_imitation=False, label="rsl_rl_ppo")
