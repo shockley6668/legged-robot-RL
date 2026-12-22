@@ -22,8 +22,22 @@ Built on **Isaac Sim 6.2 + Isaac Lab 3.0**, structured like **LeRobot** — pick
 
 <div align="center">
   <img src="assets/demos/v7_waveforms.png" width="90%" alt="v7_mild_sim2real MuJoCo zero-shot waveforms"/>
-  <br><sub><b>walk_v7</b> (MuJoCo zero-shot, 1.0× real-time): stand (0–2.5s) → fwd 0.4 (2.5–7.5s) → fwd 0.7 (7.5–10.5s) → yaw 0.5 (10.5–13s) → strafe 0.25 (13–15.5s) → back -0.3 (15.5–18s) → stop (18–20s). Flat zero-jitter standing (44 N/foot, ±1 Nm ankle) and clean alternating steps (100–110 N, ±6 Nm ankle).</sub>
+  <br><sub><b>walk_v7</b> (default flat-ground policy, MuJoCo zero-shot, 1.0× real-time): stand (0–2.5s) → fwd 0.4 (2.5–7.5s) → fwd 0.7 (7.5–10.5s) → yaw 0.5 (10.5–13s) → strafe 0.25 (13–15.5s) → back -0.3 (15.5–18s) → stop (18–20s). Flat zero-jitter standing (44 N/foot, ±1 Nm ankle) and clean alternating steps (100–110 N, ±6 Nm ankle).</sub>
 </div>
+
+### Experimental: Blind Stairs Climbing (`stairs_blind_v2`, 1.0× MuJoCo)
+
+> **`walk_v7` remains the default flat-ground policy.** The demo below is an experimental 6-frame blind proprioceptive policy (`6×41=246 → 10`, weights kept off `checkpoints/` default for now).
+
+| `4 cm × 5` Blind Stairs (`1.0×` MuJoCo, CAD-Clean) | Waveforms (`x/y`, `z`, `hip_yaw`, `Fz`) |
+| :---: | :---: |
+| <img src="assets/demos/stairs_v2_4cm_1x.gif" height="260" alt="stairs_blind_v2 climbing 4cm x 5 stairs in MuJoCo"/> | <img src="assets/demos/stairs_v2_4cm_waveforms.png" height="260" alt="stairs_blind_v2 4cm waveforms"/> |
+| [Download MP4 (`1.0×`, `960×540`, `14.0 s`)](assets/demos/stairs_v2_4cm_1x.mp4) | `REACHED_TOP=True`, `fell=False`, `\|y\|<0.14 m` on climb (`0.29 m` max), `FzPk=282.2 N` |
+
+**Honest status & limitations**:
+- **`4 cm × 5` (passed)**: Climbed straight onto the green top landing (`max_z=0.547 m` vs `0.505 m`), crossed down the backside, and stopped upright (`x=4.37 m`, steady `hip_yaw` within `±5–8°`, brief `±24°` edge spikes).
+- **Heading drift caveat**: Because it is fully blind (no depth camera / heading loop), slight lateral drift still appears (`3 cm × 5` reached the landing but drifted right off the `y=-1.0 m` side edge with a `495.8 N` drop spike, `fell=False`).
+- **Blind ceiling**: `5 cm × 5` failed at step 4 (`fell=True`). For `5–8 cm` stairs and straight tracking, a forward `RayCaster` / depth-camera perception policy + heading feedback is recommended.
 
 ---
 
@@ -131,7 +145,7 @@ Every `.pt` checkpoint stores the full resumable `rsl_rl` training state (`actor
 
 | File | Policy | Obs → Act | Gait Cycle | Benchmark Summary |
 | --- | --- | :---: | :---: | --- |
-| **`walk_v7.{pt,onnx}`** *(recommended)* | Walking (mild Sim2Real DR) | `41 → 10` | **`0.66 s`** | **`0/624` falls** (lag + bias + `±1.2 cm` bumps), `FWD 0.4` `40.6 W` / `6.1 Nm`, dead-still `cmd=0` |
+| **`walk_v7.{pt,onnx}`** *(default flat policy)* | Walking (mild Sim2Real DR) | `41 → 10` | **`0.66 s`** | **`0/624` falls** (lag + bias + `±1.2 cm` bumps), `FWD 0.4` `40.6 W` / `6.1 Nm`, dead-still `cmd=0` |
 | `walk_v5_openduck.{pt,onnx}` | Walking (clean baseline) | `41 → 10` | `0.62 s` | `0/144` clean, `20/624` across lag/bias/bump stress suite |
 | `walk_v3_baseline.onnx` | Walking (no IK) | `41 → 10` | `0.75 s` | Dead-still `cmd=0`, higher impact (`200–236 N`) |
 | `crouch_stand_v1.{pt,onnx}` | Crouch → Stand | `36 → 10` | — | `0/64` falls (25%–100% squat), hip/knee `5.6–8.1 Nm`, `sum Fz=121–160 N` |
