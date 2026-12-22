@@ -1,0 +1,10 @@
+numpy
+scipy
+trimesh
+networkx
+rtree
+manifold3d
+python-fcl
+mujoco>=3.3
+onnxruntime
+pillow
