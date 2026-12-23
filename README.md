@@ -94,6 +94,22 @@ A complete upper body designed on top of the biped above. The load-bearing leg s
 - **Measure before printing**: the TB48 outline is estimated from the manual drawing. The OR-ing board and DC-DC modules are not chosen yet, so they sit on slotted mounts.
 - **No parking stand**: nothing under the pelvis carries the robot when powered off; use a stand or a hoist.
 
+### Full-Humanoid `SuperMimic` Policies (`humanoid/supermimic/`, `15.17 kg`, `19 DoF`)
+
+Trained with **unmodified [`HybridRobotics/supermimic`](https://github.com/HybridRobotics/supermimic)** (`arXiv:2610.28480`) + `mjlab_research` (MuJoCo Warp) on commit `3719843` (`humanoid/supermimic/README.md` has the full ONNX `255 → 19` contract, PD gains, and reproduction steps; biped default `walk_v7` above is unchanged).
+
+| `sm_v5` (MuJoCo `1.0×`, quiet daily walk) | `sm_v5` (FSR213 `lab.usd`, PhysX) |
+| :---: | :---: |
+| <img src="assets/demos/humanoid_full/supermimic_v5_mj_1x.gif" height="240" alt="SuperMimic v5 full humanoid walking in MuJoCo"/> | <img src="assets/demos/humanoid_full/supermimic_v5_lab_1x.gif" height="240" alt="SuperMimic v5 full humanoid walking in scanned FSR213 lab USD"/> |
+| [MP4](assets/demos/humanoid_full/supermimic_v5_mj_1x.mp4) · [Waveforms](assets/demos/humanoid_full/supermimic_v5_mj_waveforms.png) | [MP4](assets/demos/humanoid_full/supermimic_v5_lab_1x.mp4) · `fell=False`, `+1.555 m`, `min_pgz=0.968` |
+
+| Checkpoint (`checkpoints/humanoid_full/`) | Role | `STAND` | `FWD_0.4` | `LEFT_0.25` | `BACK_-0.3` | `lab.usd` (PhysX) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`supermimic_v5_policy_velocity.onnx`** (`23 MB`) | **Recommended daily walk** | `2.12 Nm` (`ankle 1.11`) | `+0.338` (`0.44 s`, `wz=+0.005`) | `+0.231` (`202 N`) | `-0.306` (`239 N`) | `fell=False`, **`+1.555 m`**, `≤14.5°` |
+| **`supermimic_v6_policy_velocity.onnx`** (`23 MB`) | Robust (`push_robot` + PD/mass DR) | `5.32 Nm` (braced) | **`+0.442`** (**`0.28 s`**, `wz=-0.028`) | `+0.228` (`279 N`) | `-0.308` (`ankle 3.49`) | `fell=False`, **`+1.367 m`**, `≤19.3°` |
+
+<sub>`sm_v6` artifacts: [MuJoCo MP4](assets/demos/humanoid_full/supermimic_v6_mj_1x.mp4) · [Waveforms](assets/demos/humanoid_full/supermimic_v6_mj_waveforms.png) · [Lab MP4](assets/demos/humanoid_full/supermimic_v6_lab_1x.mp4). Both policies hit the `11 Nm` ankle cap at `FWD_0.55`; keep everyday commands in `vx ∈ [-0.30, 0.40] m/s`. Sim-only so far.</sub>
+
 ---
 
 ## Repository Structure (LeRobot-Style)
@@ -109,9 +125,11 @@ legged-robot-RL/
 │   └── biped/                   # Headless URDF + STL meshes
 ├── humanoid/                    # Full humanoid: CAD, STL, URDF, MJCF, checks
 │   ├── electronics/             # Leg power & CAN splitter board (EasyEDA)
+│   ├── supermimic/              # Official SuperMimic training, retargeting & eval scripts
 │   ├── upper_body/              # Models, build scripts, interference & walking checks
 │   └── tools/                   # Fusion rebuild, export & assembly pipeline
 ├── checkpoints/                 # Resumable .pt checkpoints & self-contained .onnx models
+│   └── humanoid_full/           # Full-humanoid SuperMimic v5 & v6 ONNX velocity policies
 └── biped_rl/
     ├── registry.py              # @register_algo registry (lazy Isaac Lab imports)
     ├── robots/
