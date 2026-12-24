@@ -32,6 +32,9 @@ p.add_argument("--spawn-y", type=float, default=2.15)
 p.add_argument("--spawn-z", type=float, default=0.340)
 p.add_argument("--yaw-deg", type=float, default=180.0)
 p.add_argument("--upright", action="store_true", default=False)
+p.add_argument("--action-scale-mode", choices=["flat", "beyondmimic"], default="flat")
+p.add_argument("--gait-cycle", type=float, default=0.70)
+p.add_argument("--clip-actions", type=float, default=2.0)
 AppLauncher.add_app_launcher_args(p)
 args = p.parse_args()
 args.enable_cameras = True
@@ -100,7 +103,17 @@ def main() -> None:
     hist = None
     print(f"[LAB] Loaded ONNX {args.onnx} | input={in_name}{sess.get_inputs()[0].shape} hist_len={hist_len}", flush=True)
 
-    sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args.device)
+    sim_cfg = sim_utils.SimulationCfg(
+        dt=0.005,
+        device=args.device,
+        physics_material=sim_utils.RigidBodyMaterialCfg(
+            friction_combine_mode="average",
+            restitution_combine_mode="min",
+            static_friction=1.0,
+            dynamic_friction=0.9,
+            restitution=0.0,
+        ),
+    )
     sim = sim_utils.SimulationContext(sim_cfg)
     scene_cfg = LabEvalCfg(num_envs=1, env_spacing=20.0)
     # Spawn cleanly along wide obstacle-free main aisle
@@ -108,10 +121,26 @@ def main() -> None:
     qw, qz = math.cos(0.5 * yaw_rad), math.sin(0.5 * yaw_rad)
     scene_cfg.robot.init_state.pos = (args.spawn_x, args.spawn_y, args.spawn_z)
     scene_cfg.robot.init_state.rot = (0.0, 0.0, qz, qw)
+    scene_cfg.robot.spawn.articulation_props.solver_position_iteration_count = 8
+    scene_cfg.robot.spawn.articulation_props.solver_velocity_iteration_count = 1
     scene = InteractiveScene(scene_cfg)
 
     stage = sim_utils.get_current_stage() if hasattr(sim_utils, "get_current_stage") else sim.stage
     nl = dress(stage, "/World/envs/env_0/Robot")
+    from pxr import Usd, UsdPhysics, UsdShade, PhysxSchema
+    mat_path = "/World/envs/env_0/RobotFootMat"
+    mp = stage.DefinePrim(mat_path, "Material")
+    pm = UsdPhysics.MaterialAPI.Apply(mp)
+    pm.CreateStaticFrictionAttr(1.0)
+    pm.CreateDynamicFrictionAttr(0.9)
+    pm.CreateRestitutionAttr(0.0)
+    mat = UsdShade.Material(mp)
+    for pr in Usd.PrimRange(stage.GetPrimAtPath("/World/envs/env_0/Robot")):
+        if pr.HasAPI(UsdPhysics.CollisionAPI):
+            UsdShade.MaterialBindingAPI.Apply(pr).Bind(mat, bindingStrength=UsdShade.Tokens.strongerThanDescendants, materialPurpose="physics")
+            pc = PhysxSchema.PhysxCollisionAPI.Apply(pr)
+            pc.CreateContactOffsetAttr(0.002)
+            pc.CreateRestOffsetAttr(0.0)
     print(f"[LAB] Dressed {nl} robot links inside lab.usd", flush=True)
 
     sim.reset()
@@ -144,7 +173,7 @@ def main() -> None:
     q_init = default_q.unsqueeze(0).clone()
     robot.write_joint_state_to_sim(q_init, torch.zeros_like(q_init), joint_ids=jids)
     robot.write_joint_state_to_sim(neck_zero, neck_zero, joint_ids=nids)
-    robot.write_root_pose_to_sim(torch.tensor([[args.spawn_x, args.spawn_y, args.spawn_z, qw, 0.0, 0.0, qz]], device=sim.device))
+    robot.write_root_pose_to_sim(torch.tensor([[args.spawn_x, args.spawn_y, args.spawn_z, 0.0, 0.0, qz, qw]], device=sim.device))
     robot.write_root_velocity_to_sim(torch.zeros(1, 6, device=sim.device))
     sim.forward()
     scene.update(0.0)
@@ -182,7 +211,7 @@ def main() -> None:
         if args.mode == "ppo_full":
             is_mov = float(np.linalg.norm(cmd)) > 0.05
             if is_mov:
-                gait_phase = (gait_phase + step_dt / 0.70) % 1.0
+                gait_phase = (gait_phase + step_dt / args.gait_cycle) % 1.0
                 clk = np.array([math.sin(2.0 * math.pi * gait_phase), math.cos(2.0 * math.pi * gait_phase)], dtype=np.float32)
             else:
                 gait_phase = 0.0
@@ -200,9 +229,10 @@ def main() -> None:
             obs = np.concatenate([np.concatenate(h, axis=0) for h in hist] + [cmd], axis=0)[None, :]
 
         raw_act = sess.run(None, {in_name: obs.astype(np.float32)})[0][0]
-        act = np.clip(raw_act, -2.0, 2.0) if args.mode == "ppo_full" else raw_act
+        act = np.clip(raw_act, -args.clip_actions, args.clip_actions) if args.mode == "ppo_full" else raw_act
         last_act = act.astype(np.float32)
-        tgt = default_q + 0.20 * torch.tensor(act, device=sim.device)
+        sc_vec = torch.tensor([0.115,0.179,0.179,0.179,0.125, 0.115,0.179,0.179,0.179,0.125, 0.092, 0.097,0.097,0.097,0.125, 0.097,0.097,0.097,0.125], device=sim.device, dtype=torch.float32) if args.action_scale_mode == "beyondmimic" else 0.20
+        tgt = default_q + sc_vec * torch.tensor(act, device=sim.device)
         robot.set_joint_position_target(tgt.unsqueeze(0), joint_ids=jids)
         robot.set_joint_position_target(neck_zero, joint_ids=nids)
 

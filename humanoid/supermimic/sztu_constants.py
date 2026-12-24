@@ -14,6 +14,16 @@ from mjlab.utils.spec_config import CollisionCfg
 SZTU_XML = Path(os.path.expanduser("~/bipedal_ws/supermimic_sztu/xmls/humanoid_supermimic.xml"))
 
 SZTU_ACTION_SCALE = 0.20
+# NVIDIA BeyondMimic / ProtoMotions formula: 0.25 * effort_limit / stiffness
+# Fixes v5/v6 ankle 11 Nm saturation (0.125 vs 0.20) & waist yaw whip (0.092 vs 0.20)!
+SZTU_ACTION_SCALE_BEYONDMIMIC = {
+    "J_[LR]0": 0.115,
+    "J_[LR][123]": 0.179,
+    "J_[LR]4_ankle": 0.125,
+    "J_waist_yaw": 0.092,
+    "J_[LR]_shoulder_.*": 0.097,
+    "J_[LR]_elbow": 0.125,
+}
 
 # Sleek, athletic upright neutral stance (knee=-0.45 rad / 25.8 deg, base_h=0.336 m, static knee torque=2.30 Nm!)
 DEFAULT_JOINT_POS = {

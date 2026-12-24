@@ -64,6 +64,7 @@ def main():
     p.add_argument("--mjcf", default=os.path.expanduser("~/bipedal_ws/supermimic_sztu/xmls/humanoid_supermimic.xml"))
     p.add_argument("--tag", default="supermimic_v1")
     p.add_argument("--out-dir", default="/tmp/eval_sm_mj")
+    p.add_argument("--action-scale-mode", choices=["flat", "beyondmimic"], default="flat")
     args = p.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -96,6 +97,8 @@ def main():
     l_sp_idx = CTRL_JOINTS.index("J_L_shoulder_pitch")
     r_sp_idx = CTRL_JOINTS.index("J_R_shoulder_pitch")
 
+    act_scale_vec = np.array([0.115,0.179,0.179,0.179,0.125, 0.115,0.179,0.179,0.179,0.125, 0.092, 0.097,0.097,0.097,0.125, 0.097,0.097,0.097,0.125], dtype=np.float32) if args.action_scale_mode == "beyondmimic" else np.full(19, ACTION_SCALE, dtype=np.float32)
+    print(f"[SM MJ] action_scale_mode={args.action_scale_mode} ankle={act_scale_vec[4]:.3f} waist={act_scale_vec[10]:.3f}")
     sess = ort.InferenceSession(args.onnx, providers=["CPUExecutionProvider"])
     in_name = sess.get_inputs()[0].name
     in_dim = int(sess.get_inputs()[0].shape[1])
@@ -160,7 +163,7 @@ def main():
         obs = np.concatenate([np.concatenate(h, axis=0) for h in hist] + [np.array(cmd, dtype=np.float32)], axis=0)[None, :]
         act = sess.run(None, {in_name: obs.astype(np.float32)})[0][0].astype(np.float32)
         last_act = act
-        q_tgt = DEFAULT_Q + ACTION_SCALE * act
+        q_tgt = DEFAULT_Q + act_scale_vec * act
 
         last_tau = np.zeros(19, dtype=np.float32)
         for _ in range(DECIMATION):

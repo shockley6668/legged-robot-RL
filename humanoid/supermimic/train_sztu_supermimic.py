@@ -43,20 +43,20 @@ from supermimic.tasks.env_cfgs import (
 )
 from supermimic.tasks.task_spec import TasksCfg, VelocityTaskCfg
 
-from sztu_constants import SZTU_ACTION_SCALE, get_sztu_robot_cfg
+from sztu_constants import SZTU_ACTION_SCALE, SZTU_ACTION_SCALE_BEYONDMIMIC, get_sztu_robot_cfg
 
 TASK_ID = "SuperMimic-GenCoord-SZTU"
 BASE_G1_TASK = "Mjlab-Tracking-Flat-Unitree-G1"
 
 
-def sztu_gencoord_env_cfg(play: bool = False, action_rate_w: float = -0.35, robust: bool = False) -> ManagerBasedRlEnvCfg:
+def sztu_gencoord_env_cfg(play: bool = False, action_rate_w: float = -0.35, robust: bool = False, action_scale_mode: str = "flat", push_level: str = "strong") -> ManagerBasedRlEnvCfg:
     cfg = make_tracking_env_cfg()
     cfg.scene.entities = {"robot": get_sztu_robot_cfg()}
     cfg.scene.sensors = ()
 
     joint_pos_action = cfg.actions["joint_pos"]
     assert isinstance(joint_pos_action, JointPositionActionCfg)
-    joint_pos_action.scale = {".*": SZTU_ACTION_SCALE}
+    joint_pos_action.scale = SZTU_ACTION_SCALE_BEYONDMIMIC if action_scale_mode == "beyondmimic" else {".*": SZTU_ACTION_SCALE}
 
     motion_cmd = cfg.commands["motion"]
     assert isinstance(motion_cmd, MotionCommandCfg)
@@ -79,23 +79,34 @@ def sztu_gencoord_env_cfg(play: bool = False, action_rate_w: float = -0.35, robu
     cfg.events["foot_friction"].params["asset_cfg"].geom_names = r"^(left|right)_foot_collision$"
     cfg.events["base_com"].params["asset_cfg"].body_names = ("torso_link",)
     keep_ev = {"foot_friction", "base_com", "encoder_bias"}
-    if robust:
+    if robust and push_level != "off":
         keep_ev.add("push_robot")
     cfg.events = {name: term for name, term in cfg.events.items() if name in keep_ev}
     if robust:
-        cfg.events["foot_friction"].params["ranges"] = (0.35, 1.25)
-        cfg.events["push_robot"].interval_range_s = (2.0, 4.0)
-        cfg.events["push_robot"].params["velocity_range"] = {
-            "x": (-0.25, 0.25), "y": (-0.25, 0.25), "z": (-0.05, 0.05),
-            "roll": (-0.18, 0.18), "pitch": (-0.18, 0.18), "yaw": (-0.30, 0.30),
-        }
+        if push_level == "mild":
+            cfg.events["foot_friction"].params["ranges"] = (0.40, 1.25)
+            cfg.events["push_robot"].interval_range_s = (3.0, 5.0)
+            cfg.events["push_robot"].params["velocity_range"] = {
+                "x": (-0.10, 0.10), "y": (-0.10, 0.10), "z": (-0.02, 0.02),
+                "roll": (-0.08, 0.08), "pitch": (-0.08, 0.08), "yaw": (-0.12, 0.12),
+            }
+            kp_r, bm_r = (0.88, 1.12), (0.93, 1.07)
+        else:
+            cfg.events["foot_friction"].params["ranges"] = (0.35, 1.25)
+            if push_level != "off":
+                cfg.events["push_robot"].interval_range_s = (2.0, 4.0)
+                cfg.events["push_robot"].params["velocity_range"] = {
+                    "x": (-0.25, 0.25), "y": (-0.25, 0.25), "z": (-0.05, 0.05),
+                    "roll": (-0.18, 0.18), "pitch": (-0.18, 0.18), "yaw": (-0.30, 0.30),
+                }
+            kp_r, bm_r = (0.85, 1.15), (0.92, 1.08)
         cfg.events["pd_gains"] = EventTermCfg(
             func=dr.pd_gains,
             mode="startup",
             params={
                 "asset_cfg": SceneEntityCfg("robot", actuator_names=(".*",)),
-                "kp_range": (0.85, 1.15),
-                "kd_range": (0.85, 1.15),
+                "kp_range": kp_r,
+                "kd_range": kp_r,
                 "operation": "scale",
             },
         )
@@ -104,7 +115,7 @@ def sztu_gencoord_env_cfg(play: bool = False, action_rate_w: float = -0.35, robu
             mode="startup",
             params={
                 "asset_cfg": SceneEntityCfg("robot", body_names=("torso_link",)),
-                "ranges": (0.92, 1.08),
+                "ranges": bm_r,
                 "operation": "scale",
             },
         )
@@ -165,19 +176,21 @@ def main() -> None:
     p.add_argument("--action-rate-w", type=float, default=-0.35)
     p.add_argument("--robust", action="store_true")
     p.add_argument("--vx-max", type=float, default=0.55)
+    p.add_argument("--action-scale-mode", choices=["flat", "beyondmimic"], default="flat")
+    p.add_argument("--push-level", choices=["off", "mild", "strong"], default="strong")
     args = p.parse_args()
 
     try:
         register_mjlab_task(
             task_id=TASK_ID,
-            env_cfg=sztu_gencoord_env_cfg(action_rate_w=args.action_rate_w, robust=args.robust),
-            play_env_cfg=sztu_gencoord_env_cfg(play=True, action_rate_w=args.action_rate_w, robust=False),
+            env_cfg=sztu_gencoord_env_cfg(action_rate_w=args.action_rate_w, robust=args.robust, action_scale_mode=args.action_scale_mode, push_level=args.push_level),
+            play_env_cfg=sztu_gencoord_env_cfg(play=True, action_rate_w=args.action_rate_w, robust=False, action_scale_mode=args.action_scale_mode, push_level=args.push_level),
             rl_cfg=load_rl_cfg(BASE_G1_TASK),
         )
     except ValueError:
         pass
 
-    env_cfg = sztu_gencoord_env_cfg(play=False, action_rate_w=args.action_rate_w, robust=args.robust)
+    env_cfg = sztu_gencoord_env_cfg(play=False, action_rate_w=args.action_rate_w, robust=args.robust, action_scale_mode=args.action_scale_mode, push_level=args.push_level)
     env_cfg.commands["motion"].motion_file = os.path.join(args.motion_dir, "*.npz")
 
     runner_cfg = SuperMimicRunnerCfg(
